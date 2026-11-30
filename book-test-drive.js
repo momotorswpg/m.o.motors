@@ -61,7 +61,7 @@ form.addEventListener("submit", async event => {
     const timeLabel = timeSelect.selectedOptions[0].textContent;
   msg.textContent = "Booking your appointment…";
   try {
-    const response = await fetch(`${U}/rest/v1/test_drive_bookings`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(payload) });
+    const response = await window.moSubmissions.submit(`${U}/rest/v1/test_drive_bookings`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(payload) });
     if (response.status === 409) {
       await loadAvailability();
       throw new Error("That time was just booked. Please choose another available time.");
@@ -72,8 +72,8 @@ form.addEventListener("submit", async event => {
       throw new Error(detail);
     }
     window.moBookingAvailability.showReceipt(msg, payload, timeLabel);
-    const notify = await fetch(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) }).catch(() => null);
-    if (notify?.ok && payload.email && emailNote) emailNote.hidden = false;
+    const notify = await window.moSubmissions.submit(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) }).catch(() => null);
+    if (notify?.ok && window.moSubmissions.live && payload.email && emailNote) emailNote.hidden = false;
     form.reset();
     dateInput.min = localDateISO();
     resetTimes();

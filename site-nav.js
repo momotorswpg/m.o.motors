@@ -7,9 +7,11 @@
   }
   if (!document.querySelector('script[src^="seo.js"]')) {
     const seo = document.createElement('script');
-    seo.src = 'seo.js?v=7';
+    seo.src = 'seo.js?v=10';
     document.head.appendChild(seo);
   }
+  document.querySelectorAll('link[rel="icon"]').forEach(link=>{link.href='/favicon-v2.png';link.type='image/png';link.sizes='512x512'});
+  document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(link=>{link.href='/apple-touch-icon-v2.png';link.sizes='180x180'});
   const dealerAddress='Unit 104, 420 Des Meurons St, Winnipeg, MB R2H 2N9';
   const dealerMapUrl='https://share.google/PErWD86BbGRDqupQl';
   const dealerMapEmbed='https://www.google.com/maps?q=420+Des+Meurons+St,+Winnipeg,+MB+R2H+2N9&output=embed';
@@ -60,6 +62,7 @@
       <a href="inventory.html">Used Vehicle Inventory</a>
       <a href="used-cars-under-10000-winnipeg.html">Vehicles Under $10,000</a>
       <a href="affordable-used-cars-winnipeg.html">Affordable Used Cars</a>
+      <a href="winter-beaters-winnipeg.html">Winter Beaters</a>
       <a href="pre-approval.html">Financing Pre-Approval</a>
       <a href="trade-in.html">Sell or Trade Your Car</a>
       <a href="/booking">Book a Test Drive</a>
@@ -77,7 +80,7 @@
   const menuBtn=document.getElementById('menuBtn');
   if(nav){
     nav.innerHTML=`<div class="finance-dropdown"><button type="button" class="finance-dropdown-toggle" aria-expanded="false">Inventory</button><div class="finance-dropdown-menu"><a href="inventory.html">Browse Inventory</a><a href="vehicle-sourcing.html">Find a Vehicle for Me</a></div></div><div class="finance-dropdown"><button type="button" class="finance-dropdown-toggle" aria-expanded="false">Financing</button><div class="finance-dropdown-menu"><a href="pre-approval.html">Get Pre-Approved</a><a href="payment-estimator.html">Payment Estimator</a></div></div><a href="warranty.html">Warranty</a><div class="finance-dropdown"><button type="button" class="finance-dropdown-toggle" aria-expanded="false">Trade-In</button><div class="finance-dropdown-menu"><a href="trade-in.html?intent=trade">Trade In Your Vehicle</a><a href="trade-in.html?intent=sell">Sell Your Vehicle</a><a href="trade-in.html?intent=consign">Consign Your Vehicle</a></div></div><a href="service-repairs.html">Services &amp; Repairs</a><a href="contact.html">Contact</a><a class="nav-cta" href="/booking">Book a Test Drive</a>`;
-    nav.addEventListener('click',event=>{const link=event.target.closest('a[href*="trade-in.html?intent="]');if(!link)return;event.preventDefault();event.stopImmediatePropagation();location.assign(link.href)},true);
+    nav.addEventListener('click',event=>{const link=event.target.closest('a[href*="trade-in.html?intent="]');if(!link||link.hasAttribute('data-trade-appraisal'))return;event.preventDefault();event.stopImmediatePropagation();location.assign(link.href)},true);
   }
 
   if(menuBtn&&nav){
@@ -229,4 +232,28 @@
     }
   `;
   document.head.appendChild(style);
+
+  // Give service pages clear, search-focused headings without changing their forms.
+  const searchPageCopy = {
+    "payment-estimator.html": ["Used car payment calculator.", "Estimate payments for a used vehicle in Winnipeg by adjusting the price, down payment, trade-in, financing fee, warranty, rate and term. Estimates are for illustration only and are not a financing offer."],
+    "pre-approval.html": ["Used vehicle financing pre-approval.", "Apply online for used vehicle financing in Winnipeg. Complete one secure application and the M.O Motors team will contact you about available financing options."],
+    "warranty.html": ["Used vehicle warranty options.", "Compare optional used vehicle protection plans in Winnipeg, from essential powertrain coverage to comprehensive and electric-vehicle options. We’ll help you understand what your vehicle qualifies for."],
+    "vehicle-sourcing.html": ["Winnipeg used vehicle sourcing.", "Tell us the vehicle, budget and features you want. M.O Motors will search its dealership and auction network for suitable used vehicles."],
+    "referral.html": ["Customer referral rewards.", "Know someone shopping for a used vehicle in Winnipeg? Register the referral so our team can connect the purchase to you and confirm the reward after a completed sale."]
+  };
+  const pageName = location.pathname.split("/").pop() || "index.html";
+  const improvedCopy = searchPageCopy[pageName];
+  if (improvedCopy) {
+    const heroHeading = document.querySelector("main h1");
+    const heroIntro = heroHeading?.nextElementSibling;
+    if (heroHeading) heroHeading.textContent = improvedCopy[0];
+    if (heroIntro?.tagName === "P") heroIntro.textContent = improvedCopy[1];
+  }
+
+  // These two standalone pages predate the shared SEO loader.
+  if (["vehicle-sourcing.html", "referral.html"].includes(pageName) && typeof window.updateVehicleSeo !== "function") {
+    const seoLoader = document.createElement("script");
+    seoLoader.src = "seo.js?v=8";
+    document.head.appendChild(seoLoader);
+  }
 })();

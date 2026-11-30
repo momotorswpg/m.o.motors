@@ -36,13 +36,7 @@
       button.textContent = "Sending…";
       status.textContent = "";
       try {
-        if (["localhost", "127.0.0.1"].includes(location.hostname)) {
-          await new Promise((resolve) => setTimeout(resolve, 250));
-          status.textContent =
-            "Local preview complete — the form validated successfully and no customer data was saved.";
-          return;
-        }
-        const response = await fetch(`${U}/rest/v1/customer_requests`, {
+        const response = await window.moSubmissions.submit(`${U}/rest/v1/customer_requests`, {
           method: "POST",
           headers: H,
           body: JSON.stringify(values(form)),
@@ -51,7 +45,7 @@
         const submitted = values(form),
           notificationData = { ...submitted, ...submitted.details };
         delete notificationData.details;
-        const notification = await fetch(`${U}/functions/v1/lead-notification`, {
+        const notification = await window.moSubmissions.submit(`${U}/functions/v1/lead-notification`, {
           method: "POST",
           headers: H,
           body: JSON.stringify({ type: "customer_request", data: notificationData }),

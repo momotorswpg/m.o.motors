@@ -2,8 +2,8 @@
   const site = "https://www.momotors.ca";
   const path = location.pathname.split("/").pop() || "index.html";
   const pages = {
-    "index.html": ["Used Cars in Winnipeg | M.O. Motors", "Shop affordable used cars, SUVs, trucks and vans in Winnipeg at M.O. Motors. Browse current prices and photos, value your trade or book a test drive."],
-    "inventory.html": ["Used Vehicle Inventory in Winnipeg | M.O. Motors", "Browse used cars, SUVs, trucks and vans for sale in Winnipeg. View current pre-owned inventory, pricing, photos and payment estimates from M.O. Motors."],
+    "index.html": ["M.O. Motors | Winnipeg Used Car Dealership", "Shop affordable used cars, SUVs, trucks and vans in Winnipeg at M.O. Motors. Browse current prices and photos, value your trade or book a test drive."],
+    "inventory.html": ["Used Cars for Sale in Winnipeg | M.O. Motors", "Shop used cars, SUVs, trucks and vans for sale in Winnipeg at M.O. Motors. Compare current prices, photos, mileage and payment estimates online."],
     "vehicle.html": ["Used Vehicle for Sale in Winnipeg | M.O. Motors", "View pricing, photos, specifications and purchase options for this pre-owned vehicle at M.O. Motors in Winnipeg."],
     "pre-approval.html": ["Used Car Financing Pre-Approval Winnipeg | M.O. Motors", "Apply online for used vehicle financing pre-approval in Winnipeg. M.O. Motors offers a simple application for a range of credit situations."],
     "payment-estimator.html": ["Used Car Payment Calculator Winnipeg | M.O. Motors", "Estimate payments for a used vehicle in Winnipeg. Adjust the vehicle price, down payment, trade-in, term, rate, fees and warranty."],
@@ -16,8 +16,12 @@
     "financing.html": ["Used Car Financing Winnipeg | M.O. Motors", "Explore used vehicle financing options and apply for pre-approval with M.O. Motors in Winnipeg."],
     "used-car-buying-guide-winnipeg.html": ["Used Car Buying Guide for Winnipeg | M.O. Motors", "A practical Winnipeg used-car buying guide covering vehicle history, inspections, winter readiness, financing, warranties and test drives."],
     "used-suvs-under-15000-winnipeg.html": ["Used SUVs Under $15,000 in Winnipeg | Buying Guide", "Shopping for a used SUV under $15,000 in Winnipeg? Compare mileage, condition, winter features, ownership costs and financing before choosing."],
-    "used-cars-under-10000-winnipeg.html": ["Used Cars Under $10,000 in Winnipeg | M.O. Motors", "Shop used cars, SUVs and vans under $10,000 in Winnipeg at M.O. Motors. See current prices and photos, then book a test drive or ask us to source a vehicle."],
+    "used-cars-under-10000-winnipeg.html": ["Used Cars Under $10,000 in Winnipeg | M.O. Motors", "Shop used cars and used vehicles under $10,000 or $10K in Winnipeg. Browse affordable ten-thousand-dollar vehicles, prices and photos at M.O. Motors."],
     "affordable-used-cars-winnipeg.html": ["Affordable Used Cars in Winnipeg | M.O. Motors", "Shop affordable used cars, SUVs, vans and trucks in Winnipeg. Compare current vehicles under $10,000 and from $10,000 to $15,000 at M.O. Motors."],
+    "winter-beaters-winnipeg.html": ["Winter Beaters for Sale in Winnipeg | M.O. Motors", "Shop affordable winter beaters and cheap used cars in Winnipeg. Compare current vehicles, cold-weather basics and practical winter buying tips."],
+    "used-suvs-winnipeg.html": ["Used SUVs for Sale in Winnipeg | M.O. Motors", "Shop used SUVs for sale in Winnipeg. Compare current SUV prices, photos, mileage, drivetrain and practical buying considerations."],
+    "used-trucks-winnipeg.html": ["Used Trucks for Sale in Winnipeg | M.O. Motors", "Shop used pickup trucks for sale in Winnipeg. Compare current truck prices, photos, mileage, drivetrain and practical buying considerations."],
+    "used-minivans-winnipeg.html": ["Used Minivans for Sale in Winnipeg | M.O. Motors", "Shop used minivans and family vans for sale in Winnipeg. Compare current prices, photos, seating, mileage and practical features."],
     "contact.html": ["Contact M.O. Motors | Winnipeg Used Car Dealership", "Contact M.O. Motors at Unit 104, 420 Des Meurons St in Winnipeg. Call 204-963-4462, get directions, browse used vehicles or book a test drive."]
   };
   const page = pages[path];
@@ -47,7 +51,7 @@
   ensureMeta('meta[name="description"]', { name:"description", content:page[1] });
   ensureMeta('meta[name="robots"]', { name:"robots", content:"index,follow,max-image-preview:large" });
   ensureMeta('meta[property="og:type"]', { property:"og:type", content:path === "vehicle.html" ? "product" : "website" });
-  ensureMeta('meta[property="og:site_name"]', { property:"og:site_name", content:"M.O. Motors" });
+  ensureMeta('meta[property="og:site_name"]', { property:"og:site_name", content:"M.O.Motors" });
   ensureMeta('meta[property="og:title"]', { property:"og:title", content:page[0] });
   ensureMeta('meta[property="og:description"]', { property:"og:description", content:page[1] });
   ensureMeta('meta[property="og:url"]', { property:"og:url", content:canonical });
@@ -106,14 +110,14 @@
     "@type":"WebSite",
     "@id":`${site}/#website`,
     url:`${site}/`,
-    name:"M.O. Motors",
-    alternateName:"M.O. Motors Winnipeg",
+    name:"M.O.Motors",
+    alternateName:["M.O. Motors","M.O Motors Winnipeg","M.O. Motors Winnipeg"],
     publisher:{"@id":`${site}/#dealership`},
     inLanguage:"en-CA"
   });
 
   const pageTypes = {
-    "inventory.html": ["CollectionPage", "Used Vehicle Inventory in Winnipeg"],
+    "inventory.html": ["CollectionPage", "Used Cars for Sale in Winnipeg"],
     "pre-approval.html": ["WebPage", "Used Car Financing Pre-Approval"],
     "payment-estimator.html": ["WebApplication", "Used Car Payment Calculator"],
     "warranty.html": ["Service", "Used Vehicle Warranty Options"],
@@ -126,6 +130,10 @@
     "used-suvs-under-15000-winnipeg.html": ["Article", "Used SUVs Under $15,000 in Winnipeg"],
     "used-cars-under-10000-winnipeg.html": ["CollectionPage", "Used Cars Under $10,000 in Winnipeg"],
     "affordable-used-cars-winnipeg.html": ["CollectionPage", "Affordable Used Cars in Winnipeg"],
+    "winter-beaters-winnipeg.html": ["CollectionPage", "Winter Beaters for Sale in Winnipeg"],
+    "used-suvs-winnipeg.html": ["CollectionPage", "Used SUVs for Sale in Winnipeg"],
+    "used-trucks-winnipeg.html": ["CollectionPage", "Used Trucks for Sale in Winnipeg"],
+    "used-minivans-winnipeg.html": ["CollectionPage", "Used Minivans for Sale in Winnipeg"],
     "contact.html": ["ContactPage", "Contact M.O. Motors in Winnipeg"]
   };
   const pageType = pageTypes[path];
@@ -173,6 +181,12 @@
   }
 
   const faqByPage = {
+    "inventory.html":[
+      ["Can I book a test drive without selecting a vehicle?","Yes. You can reserve an available time first and discuss suitable vehicles when the M.O. Motors team follows up."],
+      ["Are prices and availability updated online?","The inventory displays the latest information available from the M.O. Motors dealership database. Vehicles can sell or change status, so contact the dealership to confirm availability before travelling."],
+      ["Can I trade in or sell my current vehicle?","Yes. Use the online trade-in form to request a trade, sale or consignment review."],
+      ["What if I cannot find the make or model I want?","Submit a vehicle sourcing request with your preferred makes, models, budget, mileage and features."]
+    ],
     "used-car-buying-guide-winnipeg.html":[
       ["Should I get a pre-purchase inspection?","It is a sensible step whenever you want an independent assessment of a used vehicle's current mechanical condition."],
       ["Can I test drive without choosing a vehicle online?","Yes. You can reserve a time first and discuss suitable vehicles when the M.O. Motors team contacts you."],
@@ -193,6 +207,27 @@
       ["Can I trade in a vehicle toward an affordable car?","Yes. Submit your vehicle details through the trade-in form so the M.O. Motors team can review it."],
       ["Can I reserve a test drive without choosing a vehicle?","Yes. Book a time first and discuss suitable vehicles when the M.O. Motors team follows up."],
       ["What if the vehicle I want is not currently listed?","Submit a vehicle sourcing request with your preferred budget, makes, models and features."]
+    ],
+    "winter-beaters-winnipeg.html":[
+      ["Do you have winter beaters available now?","Inventory changes frequently. Use the live affordable-vehicle filter to see current prices and photos, then contact M.O. Motors to confirm availability."],
+      ["Can a cheap used car still be reliable in winter?","It can be, depending on its present condition, maintenance and tires. Age or price alone cannot confirm reliability, so inspect and test-drive the specific vehicle."],
+      ["Are winter tires more important than AWD?","Winter tires improve braking, steering and traction. AWD can help acceleration, but every drivetrain still relies on its tires for grip."],
+      ["What if there are no suitable beaters listed?","Submit a vehicle-sourcing request with your budget and requirements. The team can contact you when a suitable option is found."]
+    ],
+    "used-suvs-winnipeg.html":[
+      ["What used SUVs are available now?","Use the live SUV inventory filter for current prices, photos and availability."],
+      ["Can I book a test drive without selecting an SUV?","Yes. Reserve a time first and discuss suitable SUVs when the M.O. Motors team follows up."],
+      ["Can M.O. Motors find a specific SUV?","Yes. Submit a vehicle-sourcing request with your preferred makes, models, budget and features."]
+    ],
+    "used-trucks-winnipeg.html":[
+      ["What used trucks are available now?","Use the live truck inventory filter for current prices, photos and availability."],
+      ["Can you confirm towing capacity?","Towing capacity depends on the exact engine, drivetrain, axle ratio, cab, box and equipment. Confirm the specifications for the individual truck before towing."],
+      ["Can M.O. Motors source a specific pickup?","Yes. Submit your preferred budget, cab, box, drivetrain and towing needs through the vehicle-sourcing form."]
+    ],
+    "used-minivans-winnipeg.html":[
+      ["What used minivans are available now?","Use the live minivan inventory filter for current prices, photos and availability."],
+      ["Can I test all the seating configurations?","Yes. A useful test drive should include checking the doors, seats, cargo area and features you plan to use."],
+      ["Can M.O. Motors find a specific family van?","Yes. Submit your seating, budget, mileage and feature requirements through the vehicle-sourcing form."]
     ]
   };
   const pageFaqs=faqByPage[path];

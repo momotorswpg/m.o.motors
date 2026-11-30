@@ -6,13 +6,18 @@
   <meta name="robots" content="index,follow">
   <title>Book a Test Drive | M.O Motors</title>
   <link rel="canonical" href="https://www.momotors.ca/booking">
-  <script>
-    const target = new URL("/index.html", location.origin);
-    target.searchParams.set("booking", "1");
-    const vehicle = new URLSearchParams(location.search).get("vehicle");
-    if (vehicle) target.searchParams.set("vehicle", vehicle);
-    location.replace(target);
-  </script>
+
 </head>
-<body><p>Opening the M.O Motors test-drive booking form…</p></body>
+<body><p><a id="bookingFallback" href="/book-test-drive.html">Open the booking form</a></p>
+<script>
+const vehicle = new URLSearchParams(location.search).get("vehicle");
+const fallback = document.getElementById("bookingFallback");
+const target = new URL("/", location.origin);
+target.searchParams.set("booking","1");
+if (vehicle) {
+  fallback.search = new URLSearchParams({vehicle});
+  target.searchParams.set("vehicle",vehicle);
+}
+location.replace(target);
+</script></body>
 </html>

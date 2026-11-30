@@ -89,7 +89,7 @@
         return date>now.date || (date===now.date && start>now.minutes);
       });
       if (!slots.length) return [];
-      const response = await fetch(U+"/rest/v1/rpc/get_test_drive_booked_times",{method:"POST",headers:H,body:JSON.stringify({p_date:date})});
+      const response = await window.moSubmissions.submit(U+"/rest/v1/rpc/get_test_drive_booked_times",{method:"POST",headers:H,body:JSON.stringify({p_date:date})});
       if (!response.ok) throw Error("Availability unavailable");
       const booked = new Set((await response.json()).map(row=>row.preferred_time));
       return slots.filter(slot=>!booked.has(slot));
