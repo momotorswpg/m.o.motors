@@ -86,6 +86,7 @@ async function initialize() {
   } catch {
     msg.textContent = "We couldn't load the vehicle list. You can still book a time without selecting a vehicle.";
   }
+  form.querySelector(".booking-optional").open = Boolean(sel.value);
   if (dateInput.value) loadAvailability();
 }
 

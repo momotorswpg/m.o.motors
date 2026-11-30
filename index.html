@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="mobile-header-separator-fix.css" />
     <link rel="stylesheet" href="homepage-services.css" />
     <link rel="stylesheet" href="seo-content.css" />
-  </head>
+  <style>.shopping-links{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px}.shopping-links a{color:inherit;padding:8px 0;text-decoration:underline}#services + section summary{cursor:pointer;font-weight:700}</style></head>
   <body>
     <header class="site-header">
       <div class="main-nav">
@@ -109,8 +109,8 @@
           <div class="actions">
             <a class="btn btn-primary" href="inventory.html">Browse Inventory</a
             ><a class="btn btn-secondary" href="pre-approval.html"
-              >Get Approved</a
-            >
+              >Get Approved</a>
+            <a class="btn btn-secondary" href="inventory.html?price=under-10000">Shop under $10,000</a>
           </div>
         </div>
       </section>
@@ -169,83 +169,12 @@
           </div>
         </div>
       </section>
-      <section class="section dealership-services" id="services">
-        <div class="services-intro">
-          <div>
-            <p class="eyebrow red">MORE WAYS WE CAN HELP</p>
-            <h2>Support for every step of vehicle ownership.</h2>
-          </div>
-          <p>
-            Find, protect, sell or maintain your vehicle through M.O. Motors.
-          </p>
-        </div>
-        <div class="services-grid">
-          <article class="service-card service-card-featured">
-            <div class="service-icon" aria-hidden="true">✓</div>
-            <p class="eyebrow red">EXTENDED WARRANTY</p>
-            <h3>Choose protection that fits your drive.</h3>
-            <p>
-              Ask about available extended protection options for added
-              confidence against eligible unexpected repair costs.
-            </p>
-            <a
-              href="warranty.html"
-              class="service-link"
-              >Explore Warranty Options <span>→</span></a
-            >
-          </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">⌕</div>
-            <p class="eyebrow red">VEHICLE SOURCING</p>
-            <h3>Tell us what you want. We'll help find it.</h3>
-            <p>
-              Share your budget, preferred vehicle and must-have features. Our
-              team can search our dealer network for suitable options.
-            </p>
-            <a
-              href="vehicle-sourcing.html"
-              class="service-link"
-              >Start a Vehicle Search <span>→</span></a
-            >
-          </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">↔</div>
-            <p class="eyebrow red">SELL OR CONSIGN</p>
-            <h3>More ways to sell your vehicle.</h3>
-            <p>
-              Request a trade-in value, sell directly to us, or ask whether our
-              consignment service is a good fit for your vehicle.
-            </p>
-            <a href="trade-in.html?intent=sell" class="service-link"
-              >Tell Us About Your Vehicle <span>→</span></a
-            >
-          </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">⚙</div>
-            <p class="eyebrow red">SERVICE &amp; REPAIR</p>
-            <h3>Trusted help after the sale.</h3>
-            <p>
-              Need maintenance or repairs? We can connect you with a trusted
-              local service partner familiar with the needs of our customers.
-            </p>
-            <a href="service-repairs.html" class="service-link"
-              >Request a Repair Estimate <span>→</span></a
-            >
-          </article>
-        </div>
-      </section>
-      <section class="homepage-guides" aria-labelledby="shopping-guides-title">
-        <div class="section-heading">
-          <p class="eyebrow red">LOCAL SHOPPING GUIDES</p>
-          <h2 id="shopping-guides-title">Research before you decide.</h2>
-          <p>Practical Winnipeg-focused information to help you compare vehicles, costs and the questions worth asking.</p>
-        </div>
-        <div class="homepage-guides-grid">
-          <a class="homepage-guide-card" href="used-cars-under-10000-winnipeg.html"><span>Affordable inventory</span><h3>Used Vehicles Under $10,000 in Winnipeg</h3><p>See current budget-friendly inventory and practical advice for comparing condition and total ownership cost.</p><span>Explore vehicles under $10,000 →</span></a>
-          <a class="homepage-guide-card" href="used-car-buying-guide-winnipeg.html"><span>Buyer checklist</span><h3>Used Car Buying Guide for Winnipeg</h3><p>Review history, inspections, winter readiness, financing and warranty considerations.</p><span>Read the guide →</span></a>
-          <a class="homepage-guide-card" href="used-suvs-under-15000-winnipeg.html"><span>Budget SUV guide</span><h3>Shopping for a Used SUV Under $15,000?</h3><p>Compare mileage, condition, winter features and total ownership costs.</p><span>Read the guide →</span></a>
-        </div>
-      </section>
+      <section class="section" id="services"><h2>Dealership services</h2><nav class="shopping-links" aria-label="Dealership services">
+          <a href="warranty.html">Warranty options</a><a href="vehicle-sourcing.html">Find a vehicle</a><a href="trade-in.html?intent=sell">Sell or trade in</a><a href="service-repairs.html">Service &amp; repairs</a>
+        </nav></section>
+      <section class="section"><details><summary>Buying guides</summary><nav class="shopping-links" aria-label="Buying guides">
+          <a href="used-cars-under-10000-winnipeg.html">Vehicles under $10,000</a><a href="used-car-buying-guide-winnipeg.html">Winnipeg buyer checklist</a><a href="used-suvs-under-15000-winnipeg.html">SUVs under $15,000</a>
+        </nav></details></section>
       <section class="contact-section" id="contact">
         <div class="contact-copy">
           <p class="eyebrow red">VISIT M.O MOTORS</p>

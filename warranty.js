@@ -8,12 +8,17 @@
   function openModal(button){
     opener=button;
     select.value=button.dataset.warrantyPlan||"";
+    updateHeading();
     modal.hidden=false;
     document.body.classList.add("warranty-modal-open");
     requestAnimationFrame(()=>modal.classList.add("is-open"));
     setTimeout(()=>dialog.querySelector('input[name="first_name"]')?.focus(),100);
   }
 
+  function updateHeading(){
+    document.getElementById("warrantyModalTitle").textContent = select.value ? "Ask about " + select.value : "Find the right level of coverage.";
+  }
+  select.addEventListener("change", updateHeading);
   function closeModal(){
     modal.classList.remove("is-open");
     document.body.classList.remove("warranty-modal-open");
