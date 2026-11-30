@@ -13,7 +13,12 @@ const title=[vehicle.Year,vehicle.Make,vehicle.Model].filter(Boolean).join(' ');
 const booking=String(vehicle.Status).toLowerCase()==='sold'?'':`<a class="btn btn-primary" href="/booking?vehicle=${encodeURIComponent(id)}">Book a Test Drive</a>`;
 root.innerHTML=`<div class="stable-wrap"><section class="detail-gallery"></section><section class="detail-info"><h1>${esc(title)}</h1><p>${money(vehicle.Price)} · ${esc(vehicle.Mileage)} km</p>${booking}</section></div>`;
 let readyPhotos;
-pictures.then(rows=>{readyPhotos=rows;showGallery(vehicle,rows)});
+window.updateVehicleSeo?.(vehicle);
+pictures.then(rows=>{
+  readyPhotos=rows;
+  showGallery(vehicle,rows);
+  window.updateVehicleSeo?.(vehicle,rows);
+});
 const finance=await settings;
 render(vehicle,[],finance[0]);
 showGallery(vehicle,readyPhotos||[])}catch(e){console.error(e);root.innerHTML='<div class="inventory-empty">We could not load this vehicle right now.</div>'}}load()})();

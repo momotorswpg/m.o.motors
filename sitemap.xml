@@ -22,6 +22,9 @@
   <url><loc>https://www.momotors.ca/review.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <!-- Current and recently sold inventory pages. Available listings use a
        higher priority; sold pages remain crawlable as inventory history. -->
+  <url><loc>https://www.momotors.ca/vehicle.html?id=34</loc></url>
+  <url><loc>https://www.momotors.ca/vehicle.html?id=33</loc></url>
+  <url><loc>https://www.momotors.ca/vehicle.html?id=32</loc></url>
   <url><loc>https://www.momotors.ca/vehicle.html?id=31</loc><lastmod>2026-11-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://dpsgtliddmdvfwjahkkq.supabase.co/storage/v1/object/public/vehicle-images/31/1794417632015-80689097-228d-4ebf-83a1-0219e8b4fc64-accord-01-front-driver-angle-retouched.png</image:loc><image:title>2009 Honda Accord for sale in Winnipeg</image:title></image:image></url>
   <url><loc>https://www.momotors.ca/vehicle.html?id=30</loc><lastmod>2026-11-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://dpsgtliddmdvfwjahkkq.supabase.co/storage/v1/object/public/vehicle-images/30/1794374612106-4a236623-46e8-4129-ab24-a905891e56b8-01-front-corner.png</image:loc><image:title>2012 Chevrolet Impala for sale in Winnipeg</image:title></image:image></url>
   <url><loc>https://www.momotors.ca/vehicle.html?id=29</loc><lastmod>2026-11-10</lastmod><changefreq>weekly</changefreq><priority>0.8</priority><image:image><image:loc>https://dpsgtliddmdvfwjahkkq.supabase.co/storage/v1/object/public/vehicle-images/29/1794372962652-5e56ca16-9595-4bbb-901a-9a60eb7b4f68-01-front-corner.png</image:loc><image:title>2010 Hyundai Santa Fe for sale in Winnipeg</image:title></image:image></url>
