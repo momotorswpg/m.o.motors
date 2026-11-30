@@ -19,69 +19,12 @@
   form.querySelector('[type="submit"]').after(message, emailNote);
   const bookingPath = "/booking";
   let returnUrl = null;
+  let opener = null;
   let loaded = false;
   let weeklySchedule = fallback;
-  let slots = [];
-  const localDateISO = () => {
-    const date = new Date();
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  };
+  const localDateISO = () => window.moBookingAvailability.winnipegNow().date;
   dateInput.min = localDateISO();
-
-  function resetTimes(text = "Select a date first") {
-    timeSelect.innerHTML = `<option value="">${text}</option>`;
-    timeSelect.disabled = true;
-  }
-
-  function slotIsPast(slot, date) {
-    if (date !== localDateISO()) return false;
-    const now = new Date();
-    const match = slot.match(/^(\d{1,2}):(\d{2}) (AM|PM)$/i);
-    if (!match) return false;
-    let hours = Number(match[1]);
-    const minutes = Number(match[2]);
-    if (match[3].toUpperCase() === "PM" && hours !== 12) hours += 12;
-    if (match[3].toUpperCase() === "AM" && hours === 12) hours = 0;
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes) <= now;
-  }
-
-  function renderTimes(booked = [], date = dateInput.value) {
-    timeSelect.innerHTML = '<option value="">Select a time</option>';
-    slots.forEach(slot => {
-      const option = document.createElement("option");
-      const unavailable = booked.includes(slot);
-      const past = slotIsPast(slot, date);
-      option.value = slot;
-      option.disabled = unavailable || past;
-      option.textContent = unavailable ? `${slot} — Unavailable` : past ? `${slot} — Past` : slot;
-      timeSelect.appendChild(option);
-    });
-    timeSelect.disabled = false;
-  }
-
-  async function loadAvailability() {
-    const date = dateInput.value;
-    if (!date) return resetTimes();
-    const daySettings = settingsForDate(weeklySchedule, date);
-    if (!daySettings.is_open) {
-      resetTimes("Closed this day");
-      message.textContent = "Online appointments are closed on this day. Please choose another date.";
-      return;
-    }
-    slots = createSlots(daySettings);
-    message.textContent = "Checking available times…";
-    resetTimes("Loading available times…");
-    try {
-      const response = await fetch(`${U}/rest/v1/rpc/get_test_drive_booked_times`, { method: "POST", headers: H, body: JSON.stringify({ p_date: date }) });
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      renderTimes(data.map(row => row.preferred_time), date);
-      message.textContent = `Choose an available ${daySettings.slot_minutes}-minute appointment time.`;
-    } catch {
-      renderTimes([], date);
-      message.textContent = "We couldn't check existing bookings, so please choose a time and we'll confirm availability.";
-    }
-  }
+  const {loadAvailability,resetTimes} = window.moBookingAvailability.bookingPicker(dateInput,timeSelect,message,()=>weeklySchedule);
 
   async function loadVehicles(selected) {
     try {
@@ -98,10 +41,9 @@
         });
         loaded = true;
       }
-      if (selected) vehicleSelect.value = selected;
+      vehicleSelect.value = selected || "";
       if (dateInput.value) await loadAvailability();
     } catch {
-      weeklySchedule = fallback;
       message.textContent = "We couldn't load the vehicle list. You can still book a time without selecting a vehicle.";
     }
   }
@@ -110,7 +52,7 @@
     return location.pathname.replace(/\/$/, "") === bookingPath;
   }
 
-  async function open(vehicleId, updateUrl = true) {
+  async function open(vehicleId, updateUrl = true, trigger = document.activeElement) {
     message.textContent = "";
     emailNote.hidden = true;
     if (updateUrl && !isBookingUrl()) {
@@ -119,7 +61,9 @@
       if (vehicleId) params.set("vehicle", vehicleId);
       history.pushState({ testDriveBooking: true }, "", `${bookingPath}${params.size ? `?${params}` : ""}`);
     }
+    if(modal.hidden) opener=trigger;
     modal.hidden = false;
+    dateInput.focus();
     document.body.style.overflow = "hidden";
     await loadVehicles(vehicleId);
     modal.querySelector(".booking-optional").open = Boolean(vehicleSelect.value);
@@ -127,6 +71,7 @@
   function close(restoreUrl = true) {
     modal.hidden = true;
     document.body.style.overflow = "";
+    opener?.focus();
     if (restoreUrl && isBookingUrl()) history.replaceState({}, "", returnUrl || "/");
   }
 
@@ -134,7 +79,7 @@
     const link = event.target.closest('a[href*="book-test-drive.html"],a[href^="/booking"],a[href^="booking"]');
     if (link) {
       event.preventDefault();
-      open(new URL(link.href, location.href).searchParams.get("vehicle"));
+      open(new URL(link.href, location.href).searchParams.get("vehicle"), true, link);
     }
     if (event.target.matches("[data-close]")) close();
   });
@@ -163,6 +108,12 @@
       phone: modal.querySelector("#modalPhone").value.trim() || null,
       email: modal.querySelector("#modalEmail").value.trim() || null
     };
+    if (!payload.first_name) {
+      const firstName = document.getElementById("modalFirstName");
+      firstName.value = "";
+      firstName.reportValidity();
+      return;
+    }
     if (!payload.preferred_time) {
       message.textContent = "Please choose an available appointment time.";
       return;
@@ -189,6 +140,13 @@
     } finally {
       button.disabled = false;
     }
+  });
+  modal.addEventListener("keydown", event => {
+    if(event.key!=="Tab") return;
+    const controls=[...modal.querySelectorAll("button,input,select,summary,a[href]")].filter(el=>!el.disabled&&el.getClientRects().length);
+    const first=controls[0],last=controls[controls.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+    if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
   });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !modal.hidden) close(); });
 })();

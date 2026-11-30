@@ -57,14 +57,17 @@
 
     const calculate=()=>{
       const cashMode=panel.querySelector('[data-mode="cash"]')?.classList.contains("active");
-      const enteredPrice=Number(priceInput?.value),vehiclePrice=Number.isFinite(enteredPrice)&&enteredPrice>=0?enteredPrice:listedPrice;
+      const enteredPrice=Number(priceInput?.value),vehiclePrice=priceInput?.value.trim()!==""&&Number.isFinite(enteredPrice)&&enteredPrice>=0?enteredPrice:listedPrice;
       const down=Math.max(0,+$("poDown").value||0),trade=Math.max(0,+$("poTrade").value||0),rate=Math.max(0,+$("poRate").value||0),months=+$("poTerm").value||84,periods=+$("poFreq").value||26,withTax=$("poTax").value==="yes",warranty=Math.max(0,+warrantyInput.value||0);
       const custom=MOMotorsFinance.normalize({...settings,apr:rate,term_months:months,financing_fee:Math.max(0,+feeInput.value||0),payment_frequency:periods===52?"weekly":periods===12?"monthly":"biweekly"}),result=MOMotorsFinance.calculate({price:vehiclePrice,warranty,down,trade,includeTax:withTax,includeFee:!cashMode,settings:custom}),gst=withTax?(vehiclePrice+warranty)*.05:0,pst=withTax?(vehiclePrice+warranty)*.07:0,fee=result.fee,principal=result.principal,payment=result.payment;
       feeRow.hidden=cashMode;feeRow.style.display=cashMode?"none":"";
       $("poPrice").textContent=money(vehiclePrice);$("poGst").textContent=money(gst);$("poPst").textContent=money(pst);$("poWarrantyOut").textContent=money(warranty);$("poFee").textContent=money(fee);$("poDownOut").textContent="− "+money(down);$("poTradeOut").textContent="− "+money(trade);$("poPayment").textContent=cashMode?money(principal):money(payment);$("poFrequencyLabel").textContent=cashMode?"before any applicable registration or third-party charges":periods===52?"weekly":periods===12?"monthly":"bi-weekly";$("poFinanced").textContent=money(principal);
       if(cashMode)$("poDisclaimer").textContent="Cash estimate includes the optional warranty and estimated GST/PST when selected. Actual warranty availability, taxes and final price require confirmation.";
       if(!cashMode){
-        if(vehicleId&&purchaseLink)purchaseLink.href=`pre-approval.html?vehicle=${encodeURIComponent(vehicleId)}`;
+        if(vehicleId&&purchaseLink) {
+          const terms = new URLSearchParams({vehicle:vehicleId,vehicle_price:vehiclePrice,down_payment:down,trade_value:trade});
+          purchaseLink.href = "pre-approval.html?" + terms;
+        }
         const topPayment=root.querySelector(".detail-price span");
         if(topPayment)topPayment.innerHTML=`or <b>${money(payment)}</b> ${periods===52?"weekly":periods===12?"monthly":"bi-weekly"}`;
         $("poDisclaimer").textContent=`Estimate includes optional warranty, GST/PST when selected, and a ${money(fee)} financing fee. Actual warranty availability, taxes and financing terms require confirmation and lender approval. OAC.`;

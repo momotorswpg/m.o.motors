@@ -56,7 +56,7 @@ function setFilterPanel(open){
 function matches(v){
   const query=$("inventorySearch").value.trim().toLowerCase(),make=$("makeFilter").value,model=$("modelFilter").value,body=$("bodyFilter").value,drive=$("driveFilter").value,fuel=$("fuelFilter").value;
   const price=Number(v.Price)||0,year=Number(v.Year)||0,mileage=Number(v.Mileage)||0,range=$("priceFilter").value,yearMin=Number($("yearMinFilter").value)||0,yearMax=Number($("yearMaxFilter").value)||Infinity,maxMileage=Number($("mileageFilter").value)||Infinity;
-  const priceMatch=!range||(range==="under-10000"&&price<10000)||(range==="10000-15000"&&price>=10000&&price<15000)||(range==="15000-25000"&&price>=15000&&price<25000)||(range==="25000-plus"&&price>=25000);
+  const priceMatch=!range||price>0&&((range==="under-10000"&&price<10000)||(range==="10000-15000"&&price>=10000&&price<15000)||(range==="15000-25000"&&price>=15000&&price<25000)||(range==="25000-plus"&&price>=25000));
   return (!query||`${v.Year} ${v.Make} ${v.Model} ${v.Trim||""}`.toLowerCase().includes(query))&&(!make||v.Make===make)&&(!model||v.Model===model)&&priceMatch&&year>=yearMin&&year<=yearMax&&mileage<=maxMileage&&(!body||v.BodyStyle===body)&&(!drive||v.Drivetrain===drive)&&(!fuel||v.FuelType===fuel);
 }
 function sortList(list){

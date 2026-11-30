@@ -59,5 +59,78 @@
     message.tabIndex = -1;
     message.focus();
   }
-  window.moBookingAvailability = { U, K, H, fallback, createSlots, loadSettings, settingsForDate, showReceipt };
+  const clock = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Winnipeg",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  function winnipegNow() {
+    const p = Object.fromEntries(clock.formatToParts(new Date()).map(part => [part.type,part.value]));
+    return {date:p.year+"-"+p.month+"-"+p.day, minutes:Number(p.hour)*60+Number(p.minute)};
+  }
+
+  function bookingPicker(dateInput,timeSelect,message,schedule) {
+    let version = 0;
+    const next = document.createElement("button");
+    next.type = "button";
+    next.hidden = true;
+    next.textContent = "Find next available day";
+    timeSelect.closest("label").after(next);
+    const timeLabel = timeSelect.closest("label");
+    timeLabel.firstChild.textContent = "Preferred time (Winnipeg)";
+    function resetTimes(label="Select a date first") {
+      timeSelect.replaceChildren(new Option(label,""));
+      timeSelect.disabled = true;
+      next.hidden = true;
+    }
+    async function times(date) {
+      const day = settingsForDate(schedule(),date);
+      if (!day.is_open) return [];
+      const now = winnipegNow();
+      const slots = createSlots(day).filter(slot => {
+        const [,hour,minute,period] = slot.match(/(\d+):(\d+)\s+(AM|PM)/);
+        const start = (Number(hour)%12 + (period==="PM"?12:0))*60+Number(minute);
+        return date>now.date || (date===now.date && start>now.minutes);
+      });
+      if (!slots.length) return [];
+      const response = await fetch(U+"/rest/v1/rpc/get_test_drive_booked_times",{method:"POST",headers:H,body:JSON.stringify({p_date:date})});
+      if (!response.ok) throw Error("Availability unavailable");
+      const booked = new Set((await response.json()).map(row=>row.preferred_time));
+      return slots.filter(slot=>!booked.has(slot));
+    }
+    async function check(search=false) {
+      const token = ++version;
+      let date = dateInput.value;
+      resetTimes();
+      message.textContent = "";
+      if (!date) return;
+      const today = winnipegNow().date;
+      dateInput.min = today;
+      if(date<today){message.textContent="Choose today or a future date.";return;}
+      resetTimes("Checking times…");
+      try {
+        for(let i=0;i<(search?14:1);i++) {
+          if(search){const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);date=d.toISOString().slice(0,10);}
+          const choices=await times(date);
+          if(token!==version)return;
+          if(choices.length){
+            dateInput.value=date;
+            timeSelect.replaceChildren(new Option("Select a time",""),...choices.map(slot=>new Option(slot,slot)));
+            timeSelect.disabled=false;
+            message.textContent="Choose a time on "+date+".";
+            if(search)timeSelect.focus();
+            return;
+          }
+        }
+        resetTimes("No available times");
+        message.textContent=search?"No openings in the next 14 days. Choose a later date.":"No appointments available on "+date+".";
+        next.hidden=search;
+      } catch {
+        if(token!==version)return;
+        resetTimes("Availability unavailable");
+        message.textContent="We couldn’t check the schedule. ";
+        const retry=document.createElement("button");
+        retry.type="button";retry.textContent="Retry availability";retry.onclick=()=>check(search);message.append(retry);
+      }
+    }
+    next.onclick=()=>check(true);
+    return {loadAvailability:()=>check(false),resetTimes};
+  }
+  window.moBookingAvailability = { U, K, H, fallback, createSlots, loadSettings, settingsForDate, showReceipt, bookingPicker, winnipegNow };
 })();

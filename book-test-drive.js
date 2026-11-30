@@ -8,71 +8,11 @@ const form = document.getElementById("testDriveForm");
 form.querySelector('[type="submit"]').after(msg, emailNote);
 const params = new URLSearchParams(location.search);
 let weeklySchedule = fallback;
-let slots = [];
+const localDateISO = () => window.moBookingAvailability.winnipegNow().date;
+  dateInput.min = localDateISO();
+  const {loadAvailability,resetTimes} = window.moBookingAvailability.bookingPicker(dateInput,timeSelect,msg,()=>weeklySchedule);
 
-const localDateISO = () => {
-  const date = new Date();
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().split("T")[0];
-};
-dateInput.min = localDateISO();
-
-function resetTimes(text = "Select a date first") {
-  timeSelect.innerHTML = `<option value="">${text}</option>`;
-  timeSelect.disabled = true;
-}
-
-function slotIsPast(slot, date) {
-  if (date !== localDateISO()) return false;
-  const now = new Date();
-  const match = slot.match(/^(\d{1,2}):(\d{2}) (AM|PM)$/i);
-  if (!match) return false;
-  let hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  if (match[3].toUpperCase() === "PM" && hours !== 12) hours += 12;
-  if (match[3].toUpperCase() === "AM" && hours === 12) hours = 0;
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes) <= now;
-}
-
-function renderTimes(booked = [], date = dateInput.value) {
-  timeSelect.innerHTML = '<option value="">Select a time</option>';
-  slots.forEach(slot => {
-    const option = document.createElement("option");
-    const unavailable = booked.includes(slot);
-    const past = slotIsPast(slot, date);
-    option.value = slot;
-    option.disabled = unavailable || past;
-    option.textContent = unavailable ? `${slot} — Unavailable` : past ? `${slot} — Past` : slot;
-    timeSelect.appendChild(option);
-  });
-  timeSelect.disabled = false;
-}
-
-async function loadAvailability() {
-  const date = dateInput.value;
-  if (!date) return resetTimes();
-  const daySettings = settingsForDate(weeklySchedule, date);
-  if (!daySettings.is_open) {
-    resetTimes("Closed this day");
-    msg.textContent = "Online appointments are closed on this day. Please choose another date.";
-    if (emailNote) emailNote.hidden = true;
-    return;
-  }
-  slots = createSlots(daySettings);
-  msg.textContent = "Checking available times…";
-  resetTimes("Loading available times…");
-  try {
-    const response = await fetch(`${U}/rest/v1/rpc/get_test_drive_booked_times`, { method: "POST", headers: H, body: JSON.stringify({ p_date: date }) });
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    renderTimes(data.map(row => row.preferred_time), date);
-    msg.textContent = `Choose an available ${daySettings.slot_minutes}-minute appointment time.`;
-  } catch {
-    renderTimes([], date);
-    msg.textContent = "We couldn't check existing bookings, so please choose a time and we'll confirm availability.";
-  }
-}
-
-async function initialize() {
+  async function initialize() {
   weeklySchedule = await loadSettings();
   try {
     const response = await fetch(`${U}/rest/v1/Vehicles?select=*&order=created_at.desc`, { headers: H });
@@ -106,7 +46,13 @@ form.addEventListener("submit", async event => {
     phone: document.getElementById("phone").value.trim() || null,
     email: document.getElementById("email").value.trim() || null
   };
-  if (!payload.preferred_time) {
+  if (!payload.first_name) {
+      const firstName = document.getElementById("firstName");
+      firstName.value = "";
+      firstName.reportValidity();
+      return;
+    }
+    if (!payload.preferred_time) {
     msg.textContent = "Please choose an available appointment time.";
     return;
   }
