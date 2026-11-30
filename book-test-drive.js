@@ -73,7 +73,7 @@ form.addEventListener("submit", async event => {
     }
     window.moBookingAvailability.showReceipt(msg, payload, timeLabel);
     const notify = await window.moSubmissions.submit(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) }).catch(() => null);
-    if (notify?.ok && window.moSubmissions.live && payload.email && emailNote) emailNote.hidden = false;
+    if (notify?.ok && window.moSubmissions.live && (await notify.json().catch(() => ({}))).confirmation_sent === true && payload.email && emailNote) emailNote.hidden = false;
     form.reset();
     dateInput.min = localDateISO();
     resetTimes();
