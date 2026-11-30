@@ -1,4 +1,13 @@
 {
+  "functions": {
+    "api/inventory-pages.js": {
+      "includeFiles": "{sitemap.xml,used-cars-under-10000-winnipeg.html}"
+    }
+  },
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/inventory-pages?view=sitemap" },
+    { "source": "/used-cars-under-10000-winnipeg.html", "destination": "/api/inventory-pages?view=budget" }
+  ],
   "redirects": [
     {
       "source": "/index.html",
