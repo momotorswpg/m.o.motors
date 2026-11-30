@@ -5,6 +5,7 @@ const timeSelect = document.getElementById("time");
 const msg = document.getElementById("formMessage");
 const emailNote = document.getElementById("formEmailNote");
 const form = document.getElementById("testDriveForm");
+form.querySelector('[type="submit"]').after(msg, emailNote);
 const params = new URLSearchParams(location.search);
 let weeklySchedule = fallback;
 let slots = [];
@@ -111,6 +112,7 @@ form.addEventListener("submit", async event => {
   }
   const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
+    const timeLabel = timeSelect.selectedOptions[0].textContent;
   msg.textContent = "Booking your appointment…";
   try {
     const response = await fetch(`${U}/rest/v1/test_drive_bookings`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(payload) });
@@ -123,9 +125,9 @@ form.addEventListener("submit", async event => {
       try { const body = await response.json(); detail = body?.message || body?.error?.message || body?.hint || detail; } catch {}
       throw new Error(detail);
     }
-    const notify = await fetch(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) });
-    msg.textContent = notify.ok ? "You're booked! If you provided an email, a confirmation has been sent." : "You're booked! Your request was saved and we'll follow up with you.";
-    if (notify.ok && payload.email && emailNote) emailNote.hidden = false;
+    window.moBookingAvailability.showReceipt(msg, payload, timeLabel);
+    const notify = await fetch(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) }).catch(() => null);
+    if (notify?.ok && payload.email && emailNote) emailNote.hidden = false;
     form.reset();
     dateInput.min = localDateISO();
     resetTimes();

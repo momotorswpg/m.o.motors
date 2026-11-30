@@ -89,11 +89,33 @@ function render(){
   renderFilterChips();
   bindGalleries($("inventoryGrid"));bindGalleries($("soldInventoryGrid"));
 }
+async function loadPhotos() {
+  const retry = $("retryInventoryPhotos");
+  if (retry) retry.disabled = true;
+  try {
+    const photos = await get("vehicle_images", {select:"*", order:"is_primary.desc,sort_order.asc"});
+    images.clear();
+    photos.forEach(photo => {
+      const key = String(photo.vehicle_id);
+      if (!images.has(key)) images.set(key, []);
+      images.get(key).push(photo);
+    });
+    render();
+    retry?.remove();
+  } catch {
+    const button = retry || document.createElement("button");
+    button.type = "button";
+    button.id = "retryInventoryPhotos";
+    button.disabled = false;
+    button.textContent = "Photos unavailable · Retry loading photos";
+    button.onclick = loadPhotos;
+    if (!retry) $("inventoryGrid").before(button);
+  }
+}
 async function load(){
   const returnAnchor = location.hash.slice(1);
   try{
     [finance,vehicles]=await Promise.all([MOMotorsFinance.load(),get("Vehicles",{select:"*",order:"created_at.desc"})]);vehicles=vehicles.filter(v=>isAvailable(v)||isSold(v));
-    const photos=await get("vehicle_images",{select:"*",order:"is_primary.desc,sort_order.asc"});photos.forEach(photo=>{const key=String(photo.vehicle_id);if(!images.has(key))images.set(key,[]);images.get(key).push(photo)});
     optionList("makeFilter",unique("Make"),"All makes");optionList("modelFilter",unique("Model"),"All models");optionList("bodyFilter",unique("BodyStyle",isAvailable),"All body styles");optionList("driveFilter",unique("Drivetrain",isAvailable),"All drivetrains");optionList("fuelFilter",unique("FuelType",isAvailable),"All fuel types");yearOptions();restoreFilters();
     filterIds.forEach(id=>$(id).addEventListener(id==="inventorySearch"?"input":"change",()=>{soldLimit=6;render()}));
     $("clearInventoryFilters").addEventListener("click",()=>{filterIds.forEach(id=>$(id).value=id==="stockFilter"?"available":id==="sortInventory"?"newest":"");soldLimit=6;$("recentlySoldSection").open=false;render()});
@@ -106,6 +128,7 @@ async function load(){
     $("loadMoreSold").addEventListener("click",()=>{soldLimit+=6;render()});
     $("recentlySoldSection").addEventListener("toggle",()=>{$("recentlySoldSection").querySelector(".sold-toggle").textContent=$("recentlySoldSection").open?"Hide":"Show"});render();
     const soldIndex = sortList(vehicles.filter(matches)).filter(isSold).findIndex(v => "listing-" + v.id === returnAnchor);
+    void loadPhotos();
     if (soldIndex >= soldLimit) { soldLimit = soldIndex + 1; render(); }
     if (/^listing-[\w-]+$/.test(returnAnchor)) {
       const target = document.getElementById(returnAnchor);

@@ -16,6 +16,7 @@
   const timeSelect = modal.querySelector("#modalTime");
   const message = modal.querySelector("#modalTestDriveMessage");
   const emailNote = modal.querySelector("#modalTestDriveEmailNote");
+  form.querySelector('[type="submit"]').after(message, emailNote);
   const bookingPath = "/booking";
   let returnUrl = null;
   let loaded = false;
@@ -168,6 +169,7 @@
     }
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
+      const timeLabel = timeSelect.selectedOptions[0].textContent;
     message.textContent = "Booking your appointment…";
     try {
       const response = await fetch(`${U}/rest/v1/test_drive_bookings`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(payload) });
@@ -176,9 +178,9 @@
         throw new Error("That time was just booked. Please choose another available time.");
       }
       if (!response.ok) throw new Error("Unable to save booking");
-      const notify = await fetch(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) });
-      message.textContent = notify.ok ? "You're booked! If you provided an email, a confirmation has been sent." : "You're booked! Your request was saved and we'll follow up with you.";
-      if (notify.ok && payload.email) emailNote.hidden = false;
+      window.moBookingAvailability.showReceipt(message, payload, timeLabel);
+      const notify = await fetch(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) }).catch(() => null);
+      if (notify?.ok && payload.email) emailNote.hidden = false;
       form.reset();
       dateInput.min = localDateISO();
       resetTimes();

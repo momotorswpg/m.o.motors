@@ -49,5 +49,15 @@
     return (schedule || fallback).find(day => Number(day.weekday) === weekday) || fallback[weekday];
   }
 
-  window.moBookingAvailability = { U, K, H, fallback, createSlots, loadSettings, settingsForDate };
+  function showReceipt(message, payload, timeLabel) {
+    const day = new Date(payload.preferred_date + "T12:00:00").toLocaleDateString("en-CA", {
+      weekday: "long", month: "long", day: "numeric", year: "numeric"
+    });
+    message.textContent = "Test drive booked · " + day + " at " + timeLabel +
+      " (Winnipeg time)" + (payload.vehicle_name ? " · " + payload.vehicle_name : "") +
+      ". Unit 104, 420 Des Meurons St.";
+    message.tabIndex = -1;
+    message.focus();
+  }
+  window.moBookingAvailability = { U, K, H, fallback, createSlots, loadSettings, settingsForDate, showReceipt };
 })();

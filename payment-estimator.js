@@ -5,6 +5,11 @@
   const frequencyName=periods=>periods===52?"weekly":periods===12?"monthly":"biweekly";
 
   function calculate(){
+    const application = new URL("pre-approval.html", location.href);
+    for (const [field, key] of [["price","vehicle_price"],["down","down_payment"],["trade","trade_value"]]) {
+      if ($(field).value !== "" && $(field).validity.valid) application.searchParams.set(key, $(field).value);
+    }
+    document.querySelector('.lead-form a.btn-primary').href = application.href;
     const custom=MOMotorsFinance.normalize({...settings,apr:+$('rate').value||0,term_months:+$('term').value||settings.term_months,financing_fee:Math.max(0,+$('financingFee').value||0),payment_frequency:frequencyName(+$('frequency').value)});
     const result=MOMotorsFinance.calculate({price:+$('price').value||0,warranty:+$('warranty').value||0,down:+$('down').value||0,trade:+$('trade').value||0,includeTax:$('tax').value==='yes',settings:custom});
     $('taxOut').textContent=fmt(result.tax);
