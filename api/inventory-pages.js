@@ -66,8 +66,60 @@ function sitemap(template, vehicles) {
   return template.slice(0, first) + entries.join("\n") + "\n</urlset>\n";
 }
 
+async function vehiclePage(id, res) {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  const missing = () => res.status(404).send('<title>Vehicle unavailable | M.O. Motors</title><h1>Vehicle unavailable</h1><a href="/inventory.html">Browse inventory</a>');
+  if (typeof id !== "string" || !/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) return missing();
+  try {
+    const url = new URL(endpoint);
+    url.search = new URLSearchParams({
+      id: "eq." + id, select: "id,Year,Make,Model,Trim,Price,Mileage,Status,vehicle_images(image_url)",
+      "vehicle_images.order": "is_primary.desc,sort_order.asc", "vehicle_images.limit": "1"
+    });
+    const response = await fetch(url, { headers: { apikey: publicKey }, signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error("Inventory returned " + response.status);
+    const [v] = await response.json();
+    if (!v || (!shoppingStatuses.has(status(v)) && status(v) !== "sold")) return missing();
+    const canonical = origin + listing(v);
+    const name = [title(v), v.Trim].filter(Boolean).join(" ");
+    const sold = status(v) === "sold";
+    const upcoming = ["pending", "coming soon"].includes(status(v));
+    const label = sold ? "Sold" : upcoming ? "Coming soon" : "Available";
+    const price = Number(v.Price) > 0 ? currency.format(v.Price) : "";
+    const details = [label, price, v.Mileage != null ? Number(v.Mileage).toLocaleString("en-CA") + " km" : ""].filter(Boolean).join(" · ");
+    const heading = name + (sold ? " (Sold)" : upcoming ? " (Coming Soon)" : " for Sale") + " in Winnipeg | M.O. Motors";
+    const photo = v.vehicle_images?.[0]?.image_url;
+    const image = /^https?:\/\//i.test(photo || "") ? photo : "";
+    const description = name + " at M.O. Motors in Winnipeg. " + details + ".";
+    const schema = {
+      "@context": "https://schema.org", "@type": "Vehicle", "@id": canonical + "#vehicle", name, url: canonical,
+      image: image || undefined, brand: { "@type": "Brand", name: v.Make }, model: v.Model,
+      offers: price ? { "@type": "Offer", url: canonical, priceCurrency: "CAD", price: Number(v.Price),
+        availability: "https://schema.org/" + (sold ? "OutOfStock" : upcoming ? "PreOrder" : "InStock") } : undefined
+    };
+    const meta = '<title>' + escape(heading) + '</title><meta name="description" content="' + escape(description) +
+      '"><link rel="canonical" href="' + canonical + '"><meta property="og:title" content="' + escape(heading) +
+      '"><meta property="og:description" content="' + escape(description) + '"><meta property="og:url" content="' + canonical +
+      '">' + (image ? '<meta property="og:image" content="' + escape(image) + '">' : '') +
+      '<script type="application/ld+json" id="vehicleProductSchema">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>';
+    const body = '<section data-listing-summary><h1>' + escape(name) + '</h1><p>' + escape(details) + '</p>' +
+      (image ? '<img src="' + escape(image) + '" alt="' + escape(name) + '" style="max-width:100%;height:auto">' : '') + '</section>';
+    const template = await readFile(join(process.cwd(), "vehicle.html"), "utf8");
+    const html = template.replace(/<title>[^<]*<\/title><meta name="description"[^>]*>/, () => meta)
+      .replace('<div class="inventory-loading">Loading vehicle…</div>', () => body);
+    res.setHeader("Vercel-CDN-Cache-Control", "s-maxage=60");
+    return res.status(200).send(html);
+  } catch (error) {
+    console.error("Vehicle page unavailable:", error.message);
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Retry-After", "60");
+    return res.status(503).send('<title>Vehicle temporarily unavailable</title><p>Please try this listing again shortly.</p><a href="/inventory.html">Browse inventory</a>');
+  }
+}
+
 module.exports = async function inventoryPage(req, res) {
   const view = req.query.view;
+  if (view === "vehicle") return vehiclePage(req.query.id, res);
   if (!["budget", "sitemap"].includes(view)) return res.status(404).end();
   const budget = view === "budget";
   const name = budget ? "used-cars-under-10000-winnipeg.html" : "sitemap.xml";

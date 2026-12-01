@@ -47,6 +47,10 @@
   };
   const canonicalPath = path === "index.html" ? "/" : `/${path}`;
   const canonical = `${site}${canonicalPath}${path === "vehicle.html" && new URLSearchParams(location.search).get("id") ? `?id=${encodeURIComponent(new URLSearchParams(location.search).get("id"))}` : ""}`;
+  if (path === "vehicle.html" && document.querySelector("[data-listing-summary]")) {
+    page[0] = document.title;
+    page[1] = document.querySelector('meta[name="description"]').content;
+  }
   document.title = page[0];
   ensureMeta('meta[name="description"]', { name:"description", content:page[1] });
   ensureMeta('meta[name="robots"]', { name:"robots", content:"index,follow,max-image-preview:large" });
@@ -245,7 +249,9 @@
 
   window.updateVehicleSeo = (vehicle, photos = []) => {
     const name = [vehicle.Year, vehicle.Make, vehicle.Model, vehicle.Trim].filter(Boolean).join(" ");
-    const title = `${name} Used for Sale in Winnipeg | M.O. Motors`;
+    const status=String(vehicle.Status || "").trim().toLowerCase();
+    const suffix = status === "sold" ? " (Sold)" : ["coming soon","pending"].includes(status) ? " (Coming Soon)" : " for Sale";
+    const title = `${name}${suffix} in Winnipeg | M.O. Motors`;
     const mileage = vehicle.Mileage ? ` with ${Number(vehicle.Mileage).toLocaleString("en-CA")} km` : "";
     const description = `View this ${name}${mileage} at M.O. Motors in Winnipeg. See photos, specifications, price and financing options.`;
     document.title = title;
@@ -256,7 +262,6 @@
     const product = document.createElement("script");
     product.id = "vehicleProductSchema";
     product.type = "application/ld+json";
-    const status=String(vehicle.Status || "").toLowerCase();
     const availability=status === "sold" ? "https://schema.org/OutOfStock" : ["coming soon","pending"].includes(status) ? "https://schema.org/PreOrder" : "https://schema.org/InStock";
     const engineName=[vehicle.EngineSize,vehicle.EngineCylinders ? `${vehicle.EngineCylinders} cylinder` : ""].filter(Boolean).join(" ");
     product.textContent = JSON.stringify({
@@ -283,7 +288,7 @@
       color:vehicle.ExteriorColor || undefined,
       vehicleInteriorColor:vehicle.InteriorColor || undefined,
       vehicleEngine:engineName ? {"@type":"EngineSpecification",name:engineName} : undefined,
-      offers:{"@type":"Offer",price:Number(vehicle.Price || 0),priceCurrency:"CAD",availability,url:canonical,itemCondition:"https://schema.org/UsedCondition",seller:{"@id":`${site}/#dealership`}}
+      offers:Number(vehicle.Price)>0 ? {"@type":"Offer",price:Number(vehicle.Price),priceCurrency:"CAD",availability,url:canonical,itemCondition:"https://schema.org/UsedCondition",seller:{"@id":`${site}/#dealership`}} : undefined
     });
     document.getElementById("vehicleProductSchema")?.remove();
     document.head.appendChild(product);
