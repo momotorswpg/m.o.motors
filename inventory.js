@@ -155,6 +155,6 @@ async function load(){
       if (group) group.open = true;
       target?.scrollIntoView();
     }
-  }catch(error){console.error(error);$("inventoryGrid").innerHTML='<div class="inventory-empty">Inventory is temporarily unavailable. Please try again shortly.</div>'}
+  }catch(error){console.error(error);if (!$("inventoryGrid").querySelector("[data-initial-listing]")) $("inventoryGrid").innerHTML='<div class="inventory-empty">Inventory is temporarily unavailable. Please try again shortly.</div>'}
 }
 load();

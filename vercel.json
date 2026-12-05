@@ -1,13 +1,14 @@
 {
   "functions": {
     "api/inventory-pages.js": {
-      "includeFiles": "{sitemap.xml,used-cars-under-10000-winnipeg.html,vehicle.html}"
+      "includeFiles": "{sitemap.xml,used-cars-under-10000-winnipeg.html,vehicle.html,inventory.html}"
     }
   },
   "routes": [
     { "src": "^/index\\.html$", "status": 308, "headers": { "Location": "/" } },
     { "src": "^/financing\\.html$", "status": 308, "headers": { "Location": "/pre-approval.html" } },
     { "src": "^/sitemap\\.xml$", "dest": "/api/inventory-pages?view=sitemap" },
+    { "src": "^/inventory\\.html$", "dest": "/api/inventory-pages?view=inventory" },
     { "src": "^/vehicle\\.html$", "dest": "/api/inventory-pages?view=vehicle" },
     { "src": "^/used-cars-under-10000-winnipeg\\.html$", "dest": "/api/inventory-pages?view=budget" },
     { "handle": "filesystem" }
