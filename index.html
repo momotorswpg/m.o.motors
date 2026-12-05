@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="mobile-header-test.css" />
     <link rel="stylesheet" href="desktop-layout-fixes.css" />
     <link rel="stylesheet" href="mobile-header-separator-fix.css" />
-    <link rel="stylesheet" href="homepage-services.css" />
+    <link rel="stylesheet" href="homepage-services.css?v=services-guide" />
     <link rel="stylesheet" href="seo-content.css" />
   <style>
     .shopping-links{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px}.shopping-links a{color:inherit;padding:8px 0;text-decoration:underline}#services + section summary{cursor:pointer;font-weight:700}
@@ -176,13 +176,28 @@
           </div>
         </div>
       </section>
-      <section class="section" id="services"><h2>Dealership services</h2><nav class="shopping-links" aria-label="Dealership services">
-          <a href="warranty.html">Warranty options</a><a href="vehicle-sourcing.html">Find a vehicle</a><a href="trade-in.html?intent=sell">Sell your vehicle</a><a href="trade-in.html?intent=trade" data-trade-appraisal>Get a trade-in value</a><a href="service-repairs.html">Service &amp; repairs</a>
-        </nav></section>
-      <section class="section"><details><summary>Buying guides</summary><nav class="shopping-links" aria-label="Buying guides">
-          <a href="used-cars-under-10000-winnipeg.html">Vehicles under $10,000</a><a href="used-car-buying-guide-winnipeg.html">Winnipeg buyer checklist</a><a href="used-suvs-under-15000-winnipeg.html">SUVs under $15,000</a>
-        <a href="winter-beaters-winnipeg.html">Winter beaters</a>
-        </nav></details></section>
+      <div class="dealer-resources" id="services">
+        <section aria-labelledby="service-heading">
+          <h2 id="service-heading">Dealership services</h2>
+          <nav class="dealer-service-menu" aria-labelledby="service-heading">
+            <a href="warranty.html"><span><strong>Warranty options</strong><small>Compare coverage for your vehicle.</small></span><span aria-hidden="true">→</span></a>
+            <a href="vehicle-sourcing.html"><span><strong>Request a vehicle search</strong><small>Tell us what you’re looking for.</small></span><span aria-hidden="true">→</span></a>
+            <a href="trade-in.html?intent=sell"><span><strong>Sell your vehicle</strong><small>Request an offer for your car.</small></span><span aria-hidden="true">→</span></a>
+            <a href="trade-in.html?intent=trade" data-trade-appraisal><span><strong>Get a trade-in value</strong><small>See what your vehicle could put toward your next one.</small></span><span aria-hidden="true">→</span></a>
+            <a href="service-repairs.html"><span><strong>Service &amp; repair referrals</strong><small>Get help finding a shop for your vehicle.</small></span><span aria-hidden="true">→</span></a>
+          </nav>
+        </section>
+        <section class="dealer-guide-panel" aria-labelledby="guide-heading">
+          <h2 id="guide-heading">Winnipeg buying guides</h2>
+          <nav aria-labelledby="guide-heading">
+            <a href="used-car-buying-guide-winnipeg.html">Used car buyer’s checklist</a>
+            <a href="used-cars-under-10000-winnipeg.html">Used vehicles under $10,000</a>
+            <a href="used-suvs-winnipeg.html">Used SUVs under $10,000</a>
+            <a href="used-suvs-under-15000-winnipeg.html">Used SUVs under $15,000</a>
+            <a href="winter-beaters-winnipeg.html">Choosing a Winnipeg winter beater</a>
+          </nav>
+        </section>
+      </div>
       <section class="contact-section" id="contact">
         <div class="contact-copy">
           <p class="eyebrow red">VISIT M.O MOTORS</p>
