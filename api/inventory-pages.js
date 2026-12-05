@@ -1,5 +1,6 @@
 const { readFile } = require("node:fs/promises");
 const { join } = require("node:path");
+const { thumbnail } = require("../vehicle-images");
 
 const origin = "https://www.momotors.ca";
 const endpoint = "https://dpsgtliddmdvfwjahkkq.supabase.co/rest/v1/Vehicles";
@@ -20,7 +21,12 @@ async function inventory(view) {
     select: view === "sitemap" ? "id,Status,vehicle_images(image_url)" : "id,Status,Year,Make,Model,Price,Mileage,BodyStyle",
     order: "id.asc", limit: "250"
   });
-  if (budget) {
+  if (view === "home") {
+    url.searchParams.set("Featured", "eq.true");
+    url.searchParams.set("select", "id,Year,Make,Model,Price,Mileage,Status,featured_order,created_at,vehicle_images(image_url)");
+    url.searchParams.set("vehicle_images.order", "is_primary.desc,sort_order.asc");
+    url.searchParams.set("vehicle_images.limit", "1");
+  } else if (budget) {
     url.searchParams.set("and", "(Price.gt.0,Price.lt.10000)");
     if (view === "suvBudget") url.searchParams.set("BodyStyle", "ilike.SUV");
   } else if (view === "sitemap") {
@@ -70,6 +76,28 @@ function inventoryHtml(template, vehicles) {
   });
   return template.replace('id="inventoryCount">Loading inventory…', 'id="inventoryCount">' + vehicles.length + (vehicles.length === 1 ? " vehicle" : " vehicles"))
     .replace('<div class="inventory-loading">Loading available inventory…</div>', () => cards.join("") || '<p>No vehicles are currently available.</p>');
+}
+
+function homepageHtml(template, vehicles) {
+  const order = v => Number(v.featured_order) > 0 ? Number(v.featured_order) : Infinity;
+  const cards = vehicles.sort((a, b) => order(a) - order(b) ||
+    String(b.created_at || "").localeCompare(String(a.created_at || "")) || b.id - a.id).slice(0, 6).map(v => {
+    const name = escape(title(v));
+    const href = listing(v);
+    const photo = v.vehicle_images?.[0]?.image_url;
+    const label = ["pending", "coming soon"].includes(status(v)) ? "Coming soon" : "Featured vehicle";
+    const price = Number(v.Price) > 0 ? currency.format(v.Price) : "Contact for price";
+    const image = /^https?:\/\//i.test(photo || "") ? '<a class="vehicle-image-link" href="' + href +
+      '"><img src="' + escape(thumbnail(photo)) + '" data-original-src="' + escape(photo) + '" alt="' + name +
+      '" loading="lazy" width="720" height="480"></a>' : '<span>Photo coming soon</span>';
+    const mileage = v.Mileage == null ? "" : Number(v.Mileage).toLocaleString("en-CA") + " km";
+    return '<article class="vehicle-card featured-card" data-initial-listing><div class="vehicle-image">' + image +
+      '</div><div class="vehicle-info"><p class="vehicle-year">' + label + '</p><h3><a class="vehicle-title-link" href="' +
+      href + '">' + name + '</a></h3><div class="vehicle-meta">' + mileage + '</div><div class="price-row"><strong>' +
+      price + '</strong><a href="/booking?vehicle=' + encodeURIComponent(v.id) + '">Book Test Drive</a></div></div></article>';
+  });
+  return template.replace('<div class="inventory-loading">Loading our featured vehicles…</div>', () =>
+    cards.join("") || '<p>No featured vehicles yet. <a href="/inventory.html">Browse inventory</a>.</p>');
 }
 
 function sitemap(template, vehicles) {
@@ -138,7 +166,7 @@ async function vehiclePage(id, res) {
 module.exports = async function inventoryPage(req, res) {
   const view = req.query.view;
   if (view === "vehicle") return vehiclePage(req.query.id, res);
-  const templates = {budget:"used-cars-under-10000-winnipeg.html", suvBudget:"used-suvs-winnipeg.html", inventory:"inventory.html", sitemap:"sitemap.xml"};
+  const templates = {home:"index.html", budget:"used-cars-under-10000-winnipeg.html", suvBudget:"used-suvs-winnipeg.html", inventory:"inventory.html", sitemap:"sitemap.xml"};
   if (!Object.hasOwn(templates, view)) return res.status(404).end();
   const budget = view === "budget" || view === "suvBudget";
   const name = templates[view];
@@ -149,6 +177,7 @@ module.exports = async function inventoryPage(req, res) {
   try {
     const vehicles = await inventory(view);
     const body = budget ? template.replace("<!-- current-budget-listings -->", () => budgetSection(vehicles, view === "suvBudget"))
+      : view === "home" ? homepageHtml(template, vehicles)
       : view === "inventory" ? inventoryHtml(template, vehicles) : sitemap(template, vehicles);
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     res.setHeader("Vercel-CDN-Cache-Control", "s-maxage=60");
@@ -156,6 +185,7 @@ module.exports = async function inventoryPage(req, res) {
   } catch (error) {
     console.error("Inventory page unavailable:", error.message);
     res.setHeader("Cache-Control", "no-store");
+    if (view === "home") return res.status(200).send(template);
     res.setHeader("Retry-After", "60");
     return res.status(503).send(template);
   }

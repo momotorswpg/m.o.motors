@@ -29,7 +29,7 @@ document.querySelectorAll(".featured-card .vehicle-image[data-gallery]").forEach
 const apply=()=>{const make=makeFilter?.value||"",model=modelFilter?.value||"",range=priceFilter?.value||"";const matches=v=>{const p=Number(v.Price??v.price);const price=!range||(p>0&&((range==="under-10000"&&p<10000)||(range==="10000-15000"&&p>=10000&&p<15000)||(range==="15000-25000"&&p>=15000&&p<25000)||(range==="25000-plus"&&p>=25000)));return(!make||(v.Make||v.make)===make)&&(!model||(v.Model||v.model)===model)&&price};const chosen=all.filter(featured).filter(matches).sort((a,b)=>featuredOrder(a)-featuredOrder(b));render(chosen)};
 
 [makeFilter,modelFilter,priceFilter].forEach(el=>el?.addEventListener("change",apply));apply()
-}catch(e){console.error(e);if(inventoryGrid)inventoryGrid.innerHTML='<div class="inventory-empty">We couldn\'t load inventory right now. Please try again shortly.</div>'}}
+}catch(e){console.error(e);if(inventoryGrid && !inventoryGrid.querySelector('[data-initial-listing]'))inventoryGrid.innerHTML='<div class="inventory-empty">We couldn\'t load inventory right now. Please try again shortly.</div>'}}
 function submitSearch(){const q=new URLSearchParams();if(makeFilter?.value)q.set("make",makeFilter.value);if(modelFilter?.value)q.set("model",modelFilter.value);if(priceFilter?.value)q.set("price",priceFilter.value);location.href=`inventory.html${q.toString()?`?${q}`:""}`}
 searchButton?.addEventListener("click",submitSearch);
 if(inventoryGrid)loadInventory();

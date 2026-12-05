@@ -70,6 +70,10 @@
     bindFallbacks(root);
   }
   const start=()=>{optimizeCards();warmCardGalleries();new MutationObserver(mutations=>mutations.forEach(mutation=>mutation.addedNodes.forEach(node=>{if(node.nodeType===1){optimizeCards(node);warmCardGalleries(node)}}))).observe(document.body,{childList:true,subtree:true})};
+  if (typeof document === "undefined") {
+    module.exports = { thumbnail };
+    return;
+  }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
   window.MOMotorsImages = { thumbnail, preload, preloadNeighbors, warmCardGalleries, bindFallbacks, optimizeCards };
 })();
