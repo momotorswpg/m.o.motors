@@ -14,14 +14,15 @@ const listing = vehicle => "/vehicle.html?id=" + encodeURIComponent(vehicle.id);
 const currency = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", minimumFractionDigits: 0 });
 
 async function inventory(view) {
-  const budget = view === "budget";
+  const budget = view === "budget" || view === "suvBudget";
   const url = new URL(endpoint);
   url.search = new URLSearchParams({
-    select: view === "sitemap" ? "id,Status,vehicle_images(image_url)" : "id,Status,Year,Make,Model,Price,Mileage",
+    select: view === "sitemap" ? "id,Status,vehicle_images(image_url)" : "id,Status,Year,Make,Model,Price,Mileage,BodyStyle",
     order: "id.asc", limit: "250"
   });
   if (budget) {
     url.searchParams.set("and", "(Price.gt.0,Price.lt.10000)");
+    if (view === "suvBudget") url.searchParams.set("BodyStyle", "ilike.SUV");
   } else if (view === "sitemap") {
     url.searchParams.set("vehicle_images.order", "is_primary.desc,sort_order.asc");
     url.searchParams.set("vehicle_images.limit", "1");
@@ -41,18 +42,21 @@ async function inventory(view) {
   }
 }
 
-function budgetSection(vehicles) {
+function budgetSection(vehicles, suvOnly) {
+  const category = suvOnly ? "SUVs" : "vehicles";
   vehicles.sort((a, b) => a.Price - b.Price || a.id - b.id);
   const cards = vehicles.map(v => {
     const details = [currency.format(v.Price)];
+    if (v.BodyStyle) details.push(escape(v.BodyStyle));
     if (v.Mileage != null) details.push(Number(v.Mileage).toLocaleString("en-CA") + " km");
     if (["pending", "coming soon"].includes(status(v))) details.push("Coming soon");
-    return '<a class="guide-link-card" href="' + listing(v) + '"><strong>' + escape(title(v)) +
-      "</strong><span>" + details.join(" · ") + "</span></a>";
+    return '<div class="guide-link-card"><strong><a href="' + listing(v) + '">' + escape(title(v)) +
+      '</a></strong><span>' + details.join(" · ") + '</span><p><a href="/booking?vehicle=' +
+      encodeURIComponent(v.id) + '" aria-label="Book a test drive for ' + escape(title(v)) + '">Book a test drive</a></p></div>';
   });
   const body = cards.length ? '<div class="guide-links">' + cards.join("") + "</div>" :
-    '<p>No vehicles are currently listed under $10,000. <a href="/inventory.html">Browse all available vehicles</a>.</p>';
-  return "<section><h2>Current vehicles under $10,000</h2>" + body + "</section>";
+    '<p>No ' + category + ' are currently listed under $10,000. <a href="/inventory.html">Browse all available vehicles</a>.</p>';
+  return "<section><h2>Current " + category + " under $10,000</h2>" + body + "</section>";
 }
 
 function inventoryHtml(template, vehicles) {
@@ -134,16 +138,17 @@ async function vehiclePage(id, res) {
 module.exports = async function inventoryPage(req, res) {
   const view = req.query.view;
   if (view === "vehicle") return vehiclePage(req.query.id, res);
-  if (!["budget", "sitemap", "inventory"].includes(view)) return res.status(404).end();
-  const budget = view === "budget";
-  const name = budget ? "used-cars-under-10000-winnipeg.html" : view === "inventory" ? "inventory.html" : "sitemap.xml";
+  const templates = {budget:"used-cars-under-10000-winnipeg.html", suvBudget:"used-suvs-winnipeg.html", inventory:"inventory.html", sitemap:"sitemap.xml"};
+  if (!Object.hasOwn(templates, view)) return res.status(404).end();
+  const budget = view === "budget" || view === "suvBudget";
+  const name = templates[view];
   const template = await readFile(join(process.cwd(), name), "utf8");
   res.setHeader("Content-Type", view === "sitemap" ? "application/xml; charset=utf-8" : "text/html; charset=utf-8");
   const filters = ["q","make","model","body","drive","fuel","price","stock","yearMin","yearMax","mileage","sort"];
   if (view === "inventory" && filters.some(key => key in req.query)) return res.status(200).send(template);
   try {
     const vehicles = await inventory(view);
-    const body = budget ? template.replace("<!-- current-budget-listings -->", () => budgetSection(vehicles))
+    const body = budget ? template.replace("<!-- current-budget-listings -->", () => budgetSection(vehicles, view === "suvBudget"))
       : view === "inventory" ? inventoryHtml(template, vehicles) : sitemap(template, vehicles);
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     res.setHeader("Vercel-CDN-Cache-Control", "s-maxage=60");
