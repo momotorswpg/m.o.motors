@@ -28,6 +28,9 @@ test("excludes incomplete records and ignores non-public fields", () => {
   }
   assert.doesNotMatch(feed({...v,Notes:"private",Cost:"private"}).csv,/private/);
 });
+test("Meta CSV uses KM with the original odometer value", () => {
+  assert.match(feed({...v, Mileage: 156115}).csv, /"156115","KM"/);
+});
 test("verified colour applies only when missing", () => {
   const car = {...v,VIN:"1FMCU03789KC08649",ExteriorColor:null};
   assert.match(feed(car).csv, /Gray/);

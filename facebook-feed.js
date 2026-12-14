@@ -66,7 +66,7 @@ function facebookFeed(vehicles, origin) {
       description: title + " with " + Number(v.Mileage).toLocaleString("en-CA") + " km. " +
         details.join(", ") + ". Available at M.O. Motors in Winnipeg. View photos and book a test drive.",
       url: origin + "/vehicle.html?id=" + v.id,
-      "mileage.value": v.Mileage, "mileage.unit": "KILOMETERS",
+      "mileage.value": v.Mileage, "mileage.unit": "KM",
       body_style: body, exterior_color: v.ExteriorColor, state_of_vehicle: "USED",
       price: Number(v.Price).toFixed(2) + " CAD", availability: "AVAILABLE",
       transmission: clean(v.Transmission).toUpperCase().match(/^(AUTOMATIC|MANUAL)$/)?.[0],
