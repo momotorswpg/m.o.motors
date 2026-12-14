@@ -1,6 +1,7 @@
 const { readFile } = require("node:fs/promises");
 const { join } = require("node:path");
 const { thumbnail } = require("../vehicle-images");
+const { facebookFeed } = require("../facebook-feed");
 
 const origin = "https://www.momotors.ca";
 const endpoint = "https://dpsgtliddmdvfwjahkkq.supabase.co/rest/v1/Vehicles";
@@ -21,7 +22,12 @@ async function inventory(view) {
     select: view === "sitemap" ? "id,Status,vehicle_images(image_url)" : "id,Status,Year,Make,Model,Price,Mileage,BodyStyle",
     order: "id.asc", limit: "250"
   });
-  if (view === "home") {
+  if (view === "facebook") {
+    url.searchParams.set("select", "id,Status,VIN,Year,Make,Model,Trim,Price,Mileage,BodyStyle,ExteriorColor,Transmission,FuelType,Drivetrain,vehicle_images(image_url)");
+    url.searchParams.set("vehicle_images.order", "is_primary.desc.nullslast,sort_order.asc");
+    url.searchParams.set("vehicle_images.limit", "20");
+    url.searchParams.set("or", "(Status.ilike.available,Status.ilike.in stock,Status.ilike.active)");
+  } else if (view === "home") {
     url.searchParams.set("Featured", "eq.true");
     url.searchParams.set("select", "id,Year,Make,Model,Price,Mileage,Status,featured_order,created_at,vehicle_images(image_url)");
     url.searchParams.set("vehicle_images.order", "is_primary.desc,sort_order.asc");
@@ -40,6 +46,7 @@ async function inventory(view) {
     const response = await fetch(url, { headers: { apikey: publicKey }, signal });
     if (!response.ok) throw new Error("Inventory returned " + response.status);
     const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("Invalid inventory response");
     if (!rows.length) return vehicles;
     for (const row of rows) {
       if (shoppingStatuses.has(status(row)) || (view === "sitemap" && status(row) === "sold")) vehicles.push(row);
@@ -165,6 +172,20 @@ async function vehiclePage(id, res) {
 
 module.exports = async function inventoryPage(req, res) {
   const view = req.query.view;
+  if (view === "facebook") {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Robots-Tag", "noindex");
+    try {
+      const { csv, skipped } = facebookFeed(await inventory(view), origin);
+      if (skipped.length) console.warn("Facebook feed exclusions", skipped);
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="facebook-inventory.csv"');
+      return res.status(200).send(csv);
+    } catch (error) {
+      console.error("Facebook inventory unavailable:", error.message);
+      return res.status(503).send("Inventory temporarily unavailable");
+    }
+  }
   if (view === "vehicle") return vehiclePage(req.query.id, res);
   const templates = {home:"index.html", budget:"used-cars-under-10000-winnipeg.html", suvBudget:"used-suvs-winnipeg.html", inventory:"inventory.html", sitemap:"sitemap.xml"};
   if (!Object.hasOwn(templates, view)) return res.status(404).end();
