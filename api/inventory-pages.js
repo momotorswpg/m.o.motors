@@ -155,10 +155,11 @@ async function vehiclePage(id, res) {
       '"><meta property="og:description" content="' + escape(description) + '"><meta property="og:url" content="' + canonical +
       '">' + (image ? '<meta property="og:image" content="' + escape(image) + '">' : '') +
       '<script type="application/ld+json" id="vehicleProductSchema">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>';
+    const metaVehicle = !sold && !upcoming ? '<meta name="mo-meta-vehicle" content="' + id + '">' : "";
     const body = '<section data-listing-summary><h1>' + escape(name) + '</h1><p>' + escape(details) + '</p>' +
       (image ? '<img src="' + escape(image) + '" alt="' + escape(name) + '" style="max-width:100%;height:auto">' : '') + '</section>';
     const template = await readFile(join(process.cwd(), "vehicle.html"), "utf8");
-    const html = template.replace(/<title>[^<]*<\/title><meta name="description"[^>]*>/, () => meta)
+    const html = template.replace(/<title>[^<]*<\/title><meta name="description"[^>]*>/, () => meta + metaVehicle)
       .replace('<div class="inventory-loading">Loading vehicle…</div>', () => body);
     res.setHeader("Vercel-CDN-Cache-Control", "s-maxage=60");
     return res.status(200).send(html);

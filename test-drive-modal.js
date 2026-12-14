@@ -129,6 +129,7 @@
         throw new Error("That time was just booked. Please choose another available time.");
       }
       if (!response.ok) throw new Error("Unable to save booking");
+      window.moMetaTestDriveSaved?.();
       window.moBookingAvailability.showReceipt(message, payload, timeLabel);
       const notify = await window.moSubmissions.submit(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) }).catch(() => null);
       if (notify?.ok && window.moSubmissions.live && (await notify.json().catch(() => ({}))).confirmation_sent === true && payload.email) emailNote.hidden = false;

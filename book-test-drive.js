@@ -71,6 +71,7 @@ form.addEventListener("submit", async event => {
       try { const body = await response.json(); detail = body?.message || body?.error?.message || body?.hint || detail; } catch {}
       throw new Error(detail);
     }
+    window.moMetaTestDriveSaved?.();
     window.moBookingAvailability.showReceipt(msg, payload, timeLabel);
     const notify = await window.moSubmissions.submit(`${U}/functions/v1/lead-notification`, { method: "POST", headers: H, body: JSON.stringify({ type: "test_drive", data: payload }) }).catch(() => null);
     if (notify?.ok && window.moSubmissions.live && (await notify.json().catch(() => ({}))).confirmation_sent === true && payload.email && emailNote) emailNote.hidden = false;
