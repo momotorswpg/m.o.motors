@@ -6,6 +6,7 @@
   },
   "routes": [
     { "src": "^/facebook-inventory\\.csv$", "dest": "/api/inventory-pages?view=facebook" },
+    { "src": "^/facebook-featured\\.csv$", "dest": "/api/inventory-pages?view=facebookFeatured" },
     { "src": "^/$", "dest": "/api/inventory-pages?view=home" },
     { "src": "^/index\\.html$", "status": 308, "headers": { "Location": "/" } },
     { "src": "^/financing\\.html$", "status": 308, "headers": { "Location": "/pre-approval.html" } },

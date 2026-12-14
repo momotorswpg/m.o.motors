@@ -32,10 +32,11 @@ function csvCell(value) {
   return '"' + safe.replaceAll('"', '""') + '"';
 }
 
-function facebookFeed(vehicles, origin) {
+function facebookFeed(vehicles, origin, limit = Infinity) {
   const rows = [fields.join(",")];
   const skipped = [];
   for (const vehicle of vehicles) {
+    if (rows.length - 1 >= limit) break;
     const vin = clean(vehicle.VIN).toUpperCase();
     const v = { ...vehicle, ExteriorColor: clean(vehicle.ExteriorColor) || legacyColours.get(vin) };
     // Auction and inventory fuel classifications disagree for this van.

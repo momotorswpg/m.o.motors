@@ -14,6 +14,9 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({
 const title = vehicle => [vehicle.Year, vehicle.Make, vehicle.Model].filter(Boolean).join(" ");
 const listing = vehicle => "/vehicle.html?id=" + encodeURIComponent(vehicle.id);
 const currency = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", minimumFractionDigits: 0 });
+const featuredRank = v => Number(v.featured_order) > 0 ? Number(v.featured_order) : Infinity;
+const compareFeatured = (a, b) => featuredRank(a) - featuredRank(b) ||
+  String(b.created_at || "").localeCompare(String(a.created_at || "")) || b.id - a.id;
 
 async function inventory(view) {
   const budget = view === "budget" || view === "suvBudget";
@@ -22,8 +25,9 @@ async function inventory(view) {
     select: view === "sitemap" ? "id,Status,vehicle_images(image_url)" : "id,Status,Year,Make,Model,Price,Mileage,BodyStyle",
     order: "id.asc", limit: "250"
   });
-  if (view === "facebook") {
-    url.searchParams.set("select", "id,Status,VIN,Year,Make,Model,Trim,Price,Mileage,BodyStyle,ExteriorColor,Transmission,FuelType,Drivetrain,vehicle_images(image_url)");
+  if (view === "facebook" || view === "facebookFeatured") {
+    url.searchParams.set("select", "id,Status,VIN,Year,Make,Model,Trim,Price,Mileage,BodyStyle,ExteriorColor,Transmission,FuelType,Drivetrain,featured_order,created_at,vehicle_images(image_url)");
+    if (view === "facebookFeatured") url.searchParams.set("Featured", "eq.true");
     url.searchParams.set("vehicle_images.order", "is_primary.desc.nullslast,sort_order.asc");
     url.searchParams.set("vehicle_images.limit", "20");
     url.searchParams.set("or", "(Status.ilike.available,Status.ilike.in stock,Status.ilike.active)");
@@ -86,9 +90,7 @@ function inventoryHtml(template, vehicles) {
 }
 
 function homepageHtml(template, vehicles) {
-  const order = v => Number(v.featured_order) > 0 ? Number(v.featured_order) : Infinity;
-  const cards = vehicles.sort((a, b) => order(a) - order(b) ||
-    String(b.created_at || "").localeCompare(String(a.created_at || "")) || b.id - a.id).slice(0, 6).map(v => {
+  const cards = vehicles.sort(compareFeatured).slice(0, 6).map(v => {
     const name = escape(title(v));
     const href = listing(v);
     const photo = v.vehicle_images?.[0]?.image_url;
@@ -173,14 +175,16 @@ async function vehiclePage(id, res) {
 
 module.exports = async function inventoryPage(req, res) {
   const view = req.query.view;
-  if (view === "facebook") {
+  if (view === "facebook" || view === "facebookFeatured") {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Robots-Tag", "noindex");
     try {
-      const { csv, skipped } = facebookFeed(await inventory(view), origin);
+      const vehicles = await inventory(view);
+      const featured = view === "facebookFeatured";
+      const { csv, skipped } = facebookFeed(featured ? vehicles.sort(compareFeatured) : vehicles, origin, featured ? 6 : Infinity);
       if (skipped.length) console.warn("Facebook feed exclusions", skipped);
       res.setHeader("Content-Type", "text/csv; charset=utf-8");
-      res.setHeader("Content-Disposition", 'attachment; filename="facebook-inventory.csv"');
+      res.setHeader("Content-Disposition", 'attachment; filename="' + (featured ? "facebook-featured.csv" : "facebook-inventory.csv") + '"');
       return res.status(200).send(csv);
     } catch (error) {
       console.error("Facebook inventory unavailable:", error.message);
