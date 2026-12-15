@@ -68,3 +68,13 @@ test("test hosts, unknown query values and Global Privacy Control block the Pixe
     assert.deepEqual(visitResult.network, []);
   }
 });
+
+test("campaign links support consented vehicle views and saved requests", () => {
+  const query = "?utm_source=facebook&utm_medium=paid_social&utm_campaign=Winter+Sale&utm_id=42&utm_content=ad-1&utm_term=feed";
+  const page = visit({ choice: "allow", vehicle: "27", query });
+  page.window.moMetaTestDriveSaved();
+  assert.deepEqual(page.events().map(event => event[2]), ["ViewContent", "Lead"]);
+  for (const suffix of ["&utm_term=private@example.com", "&email=private"]) {
+    assert.deepEqual(visit({ choice: "allow", vehicle: "27", query: query + suffix }).network, []);
+  }
+});

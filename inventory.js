@@ -12,7 +12,7 @@ const filterLabels={inventorySearch:"Search",makeFilter:"Make",modelFilter:"Mode
 const status=v=>text(v.Status??v.status??"Available").toLowerCase();
 const isSold=v=>status(v)==="sold";
 const isComingSoon=v=>["coming soon","pending"].includes(status(v));
-const isAvailable=v=>["available","in stock","active","coming soon","pending"].includes(status(v));
+const isAvailable=v=>["available","in stock","active","coming soon","pending","hold"].includes(status(v));
 const numericSetting=(key,fallback)=>Number.isFinite(Number(finance[key]))?Number(finance[key]):fallback;
 const unique=(field,predicate=()=>true)=>[...new Set(vehicles.filter(predicate).map(v=>text(v[field])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
 
@@ -33,6 +33,9 @@ function restoreFilters(){
 }
 function updateUrl(){
   const params=new URLSearchParams();
+  for (const [key,value] of new URLSearchParams(location.search)) {
+    if (key.startsWith("utm_") || key==="fbclid") params.append(key,value);
+  }
   filterIds.forEach(id=>{const value=$(id).value.trim();const defaultValue=id==="stockFilter"?"available":id==="sortInventory"?"newest":"";if(value&&value!==defaultValue)params.set(paramNames[id],value)});
   history.replaceState(null,"",`${location.pathname}${params.size?`?${params}`:""}`);
 }
@@ -81,8 +84,8 @@ function updateInventorySchema(){
   });
 }
 function card(v,soldVehicle=false){
-  const title=`${v.Year||""} ${v.Make||""} ${v.Model||""}`.trim(),gallery=(images.get(String(v.id))||[]).map(photo=>photo.image_url),first=gallery[0],thumb=first?MOMotorsImages.thumbnail(first):"",payment=money(Math.round(MOMotorsFinance.calculate({price:v.Price,settings:finance}).payment)),comingSoon=isComingSoon(v),detail=`vehicle.html?id=${encodeURIComponent(v.id)}&fromInventory=${encodeURIComponent(location.search.slice(1))}#listing-${encodeURIComponent(v.id)}`,booking=`/booking?vehicle=${encodeURIComponent(v.id)}`;
-  return `<article id="listing-${esc(v.id)}" style="scroll-margin-top:9rem" class="vehicle-card ${soldVehicle?"sold-card":""} ${comingSoon?"coming-soon-card":""}"><div class="vehicle-image ${first?"":"placeholder"}" data-gallery='${esc(JSON.stringify(gallery))}' data-index="0">${first?`<a class="vehicle-image-link" href="${detail}"><img src="${esc(thumb)}" data-original-src="${esc(first)}" width="720" height="480" alt="${esc(title)}" loading="lazy" decoding="async"></a>`:'<span>PHOTO COMING SOON</span>'}${gallery.length>1?`<button class="card-gallery-arrow prev" type="button" aria-label="Previous photo">‹</button><button class="card-gallery-arrow next" type="button" aria-label="Next photo">›</button><span class="photo-counter">1 / ${gallery.length}</span>`:""}${soldVehicle?'<div class="sold-badge">SOLD</div>':comingSoon?'<div class="coming-soon-badge">COMING SOON</div>':""}</div><div class="vehicle-info"><p class="vehicle-year">${soldVehicle?"SOLD":comingSoon?"COMING SOON":"PRE-OWNED"}</p><h3><a class="vehicle-title-link" href="${detail}">${esc(title)}</a></h3><div class="vehicle-meta"><span>${Number(v.Mileage||0).toLocaleString("en-CA")} km</span><span>${esc(v.Transmission||"Automatic")}</span></div><div class="price-row"><div class="price-finance"><strong>${money(v.Price)}</strong>${soldVehicle?"":`<span class="inline-payment">or <b>${payment}</b> ${MOMotorsFinance.frequency(finance.payment_frequency).label}</span>`}</div>${soldVehicle?'<span class="sold-label">Sold</span>':`<div class="listing-card-actions"><a href="${detail}">View Details →</a><a class="listing-book-link" href="${booking}">Book Test Drive</a></div>`}</div>${soldVehicle?"":`<div class="finance-payment"><small>Price incl. GST/PST and financing fee. Financing based on ${numericSetting("term_months",48)} mo. with ${money(numericSetting("down_payment",0))} down, no trade-in. OAC.</small></div>`}</div></article>`;
+  const title=`${v.Year||""} ${v.Make||""} ${v.Model||""}`.trim(),gallery=(images.get(String(v.id))||[]).map(photo=>photo.image_url),first=gallery[0],thumb=first?MOMotorsImages.thumbnail(first):"",payment=money(Math.round(MOMotorsFinance.calculate({price:v.Price,settings:finance}).payment)),held=status(v)==="hold",comingSoon=isComingSoon(v),detail=`vehicle.html?id=${encodeURIComponent(v.id)}&fromInventory=${encodeURIComponent(location.search.slice(1))}#listing-${encodeURIComponent(v.id)}`,booking=`/booking?vehicle=${encodeURIComponent(v.id)}`;
+  return `<article id="listing-${esc(v.id)}" style="scroll-margin-top:9rem" class="vehicle-card ${soldVehicle||held?"sold-card":""} ${comingSoon?"coming-soon-card":""}"><div class="vehicle-image ${first?"":"placeholder"}" data-gallery='${esc(JSON.stringify(gallery))}' data-index="0">${first?`<a class="vehicle-image-link" href="${detail}"><img src="${esc(thumb)}" data-original-src="${esc(first)}" width="720" height="480" alt="${esc(title)}" loading="lazy" decoding="async"></a>`:'<span>PHOTO COMING SOON</span>'}${gallery.length>1?`<button class="card-gallery-arrow prev" type="button" aria-label="Previous photo">‹</button><button class="card-gallery-arrow next" type="button" aria-label="Next photo">›</button><span class="photo-counter">1 / ${gallery.length}</span>`:""}${'<div class="sold-badge">'+(soldVehicle?"SOLD":held?"ON HOLD":comingSoon?"COMING SOON":"AVAILABLE")+'</div>'}</div><div class="vehicle-info"><p class="vehicle-year">${soldVehicle?"SOLD":held?"ON HOLD":comingSoon?"COMING SOON":"PRE-OWNED"}</p><h3><a class="vehicle-title-link" href="${detail}">${esc(title)}</a></h3><div class="vehicle-meta"><span>${Number(v.Mileage||0).toLocaleString("en-CA")} km</span><span>${esc(v.Transmission||"Automatic")}</span></div><div class="price-row"><div class="price-finance"><strong>${money(v.Price)}</strong>${soldVehicle||held?"":`<span class="inline-payment">or <b>${payment}</b> ${MOMotorsFinance.frequency(finance.payment_frequency).label}</span>`}</div>${soldVehicle||held?'<span class="sold-label">'+(held?"On hold":"Sold")+'</span>':`<div class="listing-card-actions"><a href="${detail}">View Details →</a><a class="listing-book-link" href="${booking}">Book Test Drive</a></div>`}</div>${soldVehicle||held?"":`<div class="finance-payment"><small>Price incl. GST/PST and financing fee. Financing based on ${numericSetting("term_months",48)} mo. with ${money(numericSetting("down_payment",0))} down, no trade-in. OAC.</small></div>`}</div></article>`;
 }
 function bindGalleries(root){
   MOMotorsImages.bindFallbacks(root);
@@ -96,7 +99,7 @@ function bindGalleries(root){
 function render(){
   updateUrl();
   const matching=sortList(vehicles.filter(matches)),available=matching.filter(isAvailable),sold=matching.filter(isSold),showSold=$("stockFilter").value==="all";
-  $("inventoryCount").textContent=`${available.length} vehicle${available.length===1?"":"s"} available or coming soon`;
+  $("inventoryCount").textContent=`${available.length} vehicle${available.length===1?"":"s"} in inventory`;
   $("inventoryGrid").innerHTML=available.length?available.map(v=>card(v)).join(""):'<div class="inventory-empty">No available vehicles match these filters. <button type="button" id="emptyClear">Clear filters</button></div>';
   const visibleSold=sold.slice(0,soldLimit);$("soldCount").textContent=`${sold.length} recently sold vehicle${sold.length===1?"":"s"}`;$("soldInventoryGrid").innerHTML=visibleSold.length?visibleSold.map(v=>card(v,true)).join(""):'<div class="inventory-empty">No sold vehicles match these filters.</div>';
   $("loadMoreSold").hidden=visibleSold.length>=sold.length;$("recentlySoldSection").open=showSold||$("recentlySoldSection").open;

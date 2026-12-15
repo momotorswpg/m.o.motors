@@ -5,9 +5,12 @@
   if (!["www.momotors.ca", "momotors.ca"].includes(location.hostname)) return;
 
   // The Pixel reads the page URL. Restrict the pages and query values it can see.
+  const campaignValue = /^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,149}$/;
   const safeQueryValue = {
     id: /^[1-9]\d{0,9}$/,
     vehicle: /^[1-9]\d{0,9}$/,
+    utm_source: campaignValue, utm_medium: campaignValue, utm_campaign: campaignValue,
+    utm_content: campaignValue, utm_term: campaignValue, utm_id: campaignValue,
     booking: /^1$/,
     fbclid: /^[a-zA-Z0-9_-]{1,400}$/,
   };

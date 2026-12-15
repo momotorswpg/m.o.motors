@@ -49,7 +49,7 @@ async function inventory(view) {
     if (!Array.isArray(rows)) throw new Error("Invalid inventory response");
     if (!rows.length) return vehicles;
     for (const row of rows) {
-      if (shoppingStatuses.has(status(row)) || (view === "sitemap" && status(row) === "sold")) vehicles.push(row);
+      if ((status(row) === "hold" && ["inventory", "home", "sitemap"].includes(view)) || shoppingStatuses.has(status(row)) || (view === "sitemap" && status(row) === "sold")) vehicles.push(row);
     }
     url.searchParams.set("id", "gt." + rows.at(-1).id);
   }
@@ -76,7 +76,7 @@ function inventoryHtml(template, vehicles) {
   const cards = vehicles.slice().reverse().map(v => {
     const price = Number(v.Price) > 0 ? currency.format(v.Price) : "Contact for price";
     const mileage = v.Mileage == null ? "" : Number(v.Mileage).toLocaleString("en-CA") + " km";
-    const label = ["pending", "coming soon"].includes(status(v)) ? "Coming soon" : "Available";
+    const label = status(v) === "hold" ? "On hold" : ["pending", "coming soon"].includes(status(v)) ? "Coming soon" : "Available";
     return '<article class="vehicle-card" data-initial-listing><div class="vehicle-info"><p class="vehicle-year">' + label +
       '</p><h3><a class="vehicle-title-link" href="' + listing(v) + '">' + escape(title(v)) +
       '</a></h3><div class="vehicle-meta">' + mileage + '</div><div class="price-finance"><strong>' + price + '</strong></div></div></article>';
@@ -92,7 +92,7 @@ function homepageHtml(template, vehicles) {
     const name = escape(title(v));
     const href = listing(v);
     const photo = v.vehicle_images?.[0]?.image_url;
-    const label = ["pending", "coming soon"].includes(status(v)) ? "Coming soon" : "Featured vehicle";
+    const label = status(v) === "hold" ? "On hold" : ["pending", "coming soon"].includes(status(v)) ? "Coming soon" : "Featured vehicle";
     const price = Number(v.Price) > 0 ? currency.format(v.Price) : "Contact for price";
     const image = /^https?:\/\//i.test(photo || "") ? '<a class="vehicle-image-link" href="' + href +
       '"><img src="' + escape(thumbnail(photo)) + '" data-original-src="' + escape(photo) + '" alt="' + name +
@@ -132,15 +132,16 @@ async function vehiclePage(id, res) {
     const response = await fetch(url, { headers: { apikey: publicKey }, signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error("Inventory returned " + response.status);
     const [v] = await response.json();
-    if (!v || (!shoppingStatuses.has(status(v)) && status(v) !== "sold")) return missing();
+    if (!v || (!shoppingStatuses.has(status(v)) && !["sold", "hold"].includes(status(v)))) return missing();
     const canonical = origin + listing(v);
     const name = [title(v), v.Trim].filter(Boolean).join(" ");
     const sold = status(v) === "sold";
     const upcoming = ["pending", "coming soon"].includes(status(v));
-    const label = sold ? "Sold" : upcoming ? "Coming soon" : "Available";
+    const held = status(v) === "hold";
+    const label = held ? "On hold" : sold ? "Sold" : upcoming ? "Coming soon" : "Available";
     const price = Number(v.Price) > 0 ? currency.format(v.Price) : "";
     const details = [label, price, v.Mileage != null ? Number(v.Mileage).toLocaleString("en-CA") + " km" : ""].filter(Boolean).join(" · ");
-    const heading = name + (sold ? " (Sold)" : upcoming ? " (Coming Soon)" : " for Sale") + " in Winnipeg | M.O. Motors";
+    const heading = name + (held ? " (On Hold)" : sold ? " (Sold)" : upcoming ? " (Coming Soon)" : " for Sale") + " in Winnipeg | M.O. Motors";
     const photo = v.vehicle_images?.[0]?.image_url;
     const image = /^https?:\/\//i.test(photo || "") ? photo : "";
     const description = name + " at M.O. Motors in Winnipeg. " + details + ".";
@@ -148,7 +149,7 @@ async function vehiclePage(id, res) {
       "@context": "https://schema.org", "@type": "Vehicle", "@id": canonical + "#vehicle", name, url: canonical,
       image: image || undefined, brand: { "@type": "Brand", name: v.Make }, model: v.Model,
       offers: price ? { "@type": "Offer", url: canonical, priceCurrency: "CAD", price: Number(v.Price),
-        availability: "https://schema.org/" + (sold ? "OutOfStock" : upcoming ? "PreOrder" : "InStock") } : undefined
+        availability: "https://schema.org/" + (held || sold ? "OutOfStock" : upcoming ? "PreOrder" : "InStock") } : undefined
     };
     const meta = '<title>' + escape(heading) + '</title><meta name="description" content="' + escape(description) +
       '"><link rel="canonical" href="' + canonical + '"><meta property="og:title" content="' + escape(heading) +
