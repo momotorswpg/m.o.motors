@@ -15,7 +15,7 @@ const dealer = {
 const fields = [
   "vehicle_id", "title", "description", "url", "make", "model", "year", "trim", "vin",
   "mileage.value", "mileage.unit", "body_style", "exterior_color", "state_of_vehicle",
-  "price", "availability", "transmission", "fuel_type", "drivetrain", ...Object.keys(dealer),
+  "price", "availability", "transmission", "fuel_type", "drivetrain", "custom_label_0", ...Object.keys(dealer),
   ...Array.from({length: 20}, (_, i) => "image[" + i + "].url")
 ];
 
@@ -74,6 +74,9 @@ function facebookFeed(vehicles, origin) {
         details.join(", ") + ". Available at M.O. Motors in Winnipeg. View photos and book a test drive.",
       url: origin + "/vehicle.html?id=" + v.id,
       "mileage.value": v.Mileage, "mileage.unit": "KM",
+      // Meta's native mileage token expands to "KILOMETERS". Keep a formatted
+      // display value in a custom label so image templates can render "KM".
+      custom_label_0: Number(v.Mileage).toLocaleString("en-CA") + " KM",
       body_style: body, exterior_color: v.ExteriorColor, state_of_vehicle: "USED",
       price: Number(v.Price).toFixed(2) + " CAD", availability: "AVAILABLE",
       transmission: clean(v.Transmission).toUpperCase().match(/^(AUTOMATIC|MANUAL)$/)?.[0],
