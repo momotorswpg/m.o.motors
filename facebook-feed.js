@@ -15,7 +15,7 @@ const dealer = {
 const fields = [
   "vehicle_id", "title", "description", "url", "make", "model", "year", "trim", "vin",
   "mileage.value", "mileage.unit", "body_style", "exterior_color", "state_of_vehicle",
-  "price", "availability", "transmission", "fuel_type", "drivetrain", ...Object.keys(dealer),
+  "price", "availability", "transmission", "fuel_type", "drivetrain", "custom_label_0", ...Object.keys(dealer),
   ...Array.from({length: 20}, (_, i) => "image[" + i + "].url")
 ];
 
@@ -32,29 +32,36 @@ function csvCell(value) {
   return '"' + safe.replaceAll('"', '""') + '"';
 }
 
+function facebookVehicle(vehicle) {
+  const vin = clean(vehicle.VIN).toUpperCase();
+  const v = { ...vehicle, ExteriorColor: clean(vehicle.ExteriorColor) || legacyColours.get(vin) };
+  // Auction and inventory fuel classifications disagree for this van.
+  if (vin === "2C4RDGBGXGR151474" && v.FuelType === "Gasoline") v.FuelType = "";
+  if (!["available", "active", "in stock"].includes(clean(v.Status).toLowerCase())) return null;
+  const photos = [...new Set((v.vehicle_images || []).map(p => photoUrl(p.image_url)).filter(Boolean))].slice(0, 20);
+  const body = clean(v.BodyStyle).toUpperCase();
+  const missing = [];
+  for (const key of ["Make", "Model", "ExteriorColor"]) {
+    if (!clean(v[key])) missing.push(key);
+  }
+  if (!/^[1-9]\d{0,9}$/.test(v.id)) missing.push("id");
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) missing.push("VIN");
+  if (!/^\d{4}$/.test(v.Year) || v.Year < 1886 || v.Year > new Date().getFullYear() + 1) missing.push("Year");
+  if (!bodyTypes.has(body)) missing.push("BodyStyle");
+  if (!Number.isFinite(Number(v.Price)) || !(v.Price > 0)) missing.push("Price");
+  if (!/^\d+$/.test(clean(v.Mileage))) missing.push("Mileage");
+  if (!photos.length) missing.push("Photo");
+  return { v, vin, photos, body, missing };
+}
+
 function facebookFeed(vehicles, origin, limit = Infinity) {
   const rows = [fields.join(",")];
   const skipped = [];
   for (const vehicle of vehicles) {
     if (rows.length - 1 >= limit) break;
-    const vin = clean(vehicle.VIN).toUpperCase();
-    const v = { ...vehicle, ExteriorColor: clean(vehicle.ExteriorColor) || legacyColours.get(vin) };
-    // Auction and inventory fuel classifications disagree for this van.
-    if (vin === "2C4RDGBGXGR151474" && v.FuelType === "Gasoline") v.FuelType = "";
-    if (!["available", "active", "in stock"].includes(clean(v.Status).toLowerCase())) continue;
-    const photos = [...new Set((v.vehicle_images || []).map(p => photoUrl(p.image_url)).filter(Boolean))].slice(0, 20);
-    const body = clean(v.BodyStyle).toUpperCase();
-    const missing = [];
-    for (const key of ["Make", "Model", "ExteriorColor"]) {
-      if (!clean(v[key])) missing.push(key);
-    }
-    if (!/^[1-9]\d*$/.test(v.id)) missing.push("id");
-    if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) missing.push("VIN");
-    if (!/^\d{4}$/.test(v.Year) || v.Year < 1886 || v.Year > new Date().getFullYear() + 1) missing.push("Year");
-    if (!bodyTypes.has(body)) missing.push("BodyStyle");
-    if (!Number.isFinite(Number(v.Price)) || !(v.Price > 0)) missing.push("Price");
-    if (!/^\d+$/.test(clean(v.Mileage))) missing.push("Mileage");
-    if (!photos.length) missing.push("Photo");
+    const candidate = facebookVehicle(vehicle);
+    if (!candidate) continue;
+    const { v, vin, photos, body, missing } = candidate;
     if (missing.length) {
       skipped.push({ id: v.id, missing });
       continue;
@@ -68,6 +75,9 @@ function facebookFeed(vehicles, origin, limit = Infinity) {
         details.join(", ") + ". Available at M.O. Motors in Winnipeg. View photos and book a test drive.",
       url: origin + "/vehicle.html?id=" + v.id,
       "mileage.value": v.Mileage, "mileage.unit": "KM",
+      // Meta's native mileage token expands to "KILOMETERS". Keep a formatted
+      // display value in a custom label so image templates can render "KM".
+      custom_label_0: Number(v.Mileage).toLocaleString("en-CA") + " KM",
       body_style: body, exterior_color: v.ExteriorColor, state_of_vehicle: "USED",
       price: Number(v.Price).toFixed(2) + " CAD", availability: "AVAILABLE",
       transmission: clean(v.Transmission).toUpperCase().match(/^(AUTOMATIC|MANUAL)$/)?.[0],
@@ -82,4 +92,4 @@ function facebookFeed(vehicles, origin, limit = Infinity) {
   return { csv: rows.join("\r\n") + "\r\n", skipped };
 }
 
-module.exports = { facebookFeed };
+module.exports = { facebookFeed, facebookVehicle };
