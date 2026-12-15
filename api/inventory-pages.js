@@ -92,14 +92,14 @@ function homepageHtml(template, vehicles) {
     const name = escape(title(v));
     const href = listing(v);
     const photo = v.vehicle_images?.[0]?.image_url;
-    const label = status(v) === "hold" ? "On hold" : ["pending", "coming soon"].includes(status(v)) ? "Coming soon" : "Featured vehicle";
+    const label = status(v) === "hold" ? "On hold" : ["pending", "coming soon"].includes(status(v)) ? "Coming soon" : "";
     const price = Number(v.Price) > 0 ? currency.format(v.Price) : "Contact for price";
     const image = /^https?:\/\//i.test(photo || "") ? '<a class="vehicle-image-link" href="' + href +
       '"><img src="' + escape(thumbnail(photo)) + '" data-original-src="' + escape(photo) + '" alt="' + name +
       '" loading="lazy" width="720" height="480"></a>' : '<span>Photo coming soon</span>';
     const mileage = v.Mileage == null ? "" : Number(v.Mileage).toLocaleString("en-CA") + " km";
     return '<article class="vehicle-card featured-card" data-initial-listing><div class="vehicle-image">' + image +
-      '</div><div class="vehicle-info"><p class="vehicle-year">' + label + '</p><h3><a class="vehicle-title-link" href="' +
+      '</div><div class="vehicle-info">' + (label ? '<p class="vehicle-year">' + label + '</p>' : '') + '<h3><a class="vehicle-title-link" href="' +
       href + '">' + name + '</a></h3><div class="vehicle-meta">' + mileage + '</div><div class="price-row"><strong>' +
       price + '</strong><a href="/booking?vehicle=' + encodeURIComponent(v.id) + '">Book Test Drive</a></div></div></article>';
   });
