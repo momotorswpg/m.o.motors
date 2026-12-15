@@ -254,6 +254,11 @@
     <script src="trade-in-modal.js"></script>
     <script src="site-nav.js?v=seo-footer3"></script>
     <script>
+      const removeFeaturedVehicleLabels = () => document.querySelectorAll('.featured-card .vehicle-year').forEach((label) => {
+        if (label.textContent.trim().toUpperCase() === 'FEATURED VEHICLE') label.remove();
+      });
+      removeFeaturedVehicleLabels();
+      new MutationObserver(removeFeaturedVehicleLabels).observe(document.getElementById('inventoryGrid') || document.body, { childList: true, subtree: true });
       document.querySelectorAll("a[data-scroll-target]").forEach((a) =>
         a.addEventListener("click", (e) => {
           const id = a.dataset.scrollTarget,
