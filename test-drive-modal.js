@@ -66,7 +66,7 @@
     dateInput.focus();
     document.body.style.overflow = "hidden";
     await loadVehicles(vehicleId);
-    modal.querySelector(".booking-optional").open = Boolean(vehicleSelect.value);
+    modal.querySelector(".booking-optional").open = true;
   }
   function close(restoreUrl = true) {
     modal.hidden = true;
