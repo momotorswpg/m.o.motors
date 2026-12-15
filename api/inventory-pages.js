@@ -1,7 +1,7 @@
 const { readFile } = require("node:fs/promises");
 const { join } = require("node:path");
 const { thumbnail } = require("../vehicle-images");
-const { facebookFeed } = require("../facebook-feed");
+const { facebookFeed, facebookVehicle } = require("../facebook-feed");
 
 const origin = "https://www.momotors.ca";
 const endpoint = "https://dpsgtliddmdvfwjahkkq.supabase.co/rest/v1/Vehicles";
@@ -126,8 +126,8 @@ async function vehiclePage(id, res) {
   try {
     const url = new URL(endpoint);
     url.search = new URLSearchParams({
-      id: "eq." + id, select: "id,Year,Make,Model,Trim,Price,Mileage,Status,vehicle_images(image_url)",
-      "vehicle_images.order": "is_primary.desc,sort_order.asc", "vehicle_images.limit": "1"
+      id: "eq." + id, select: "id,Year,Make,Model,Trim,Price,Mileage,Status,VIN,ExteriorColor,BodyStyle,FuelType,vehicle_images(image_url)",
+      "vehicle_images.order": "is_primary.desc,sort_order.asc"
     });
     const response = await fetch(url, { headers: { apikey: publicKey }, signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error("Inventory returned " + response.status);
@@ -155,7 +155,7 @@ async function vehiclePage(id, res) {
       '"><meta property="og:description" content="' + escape(description) + '"><meta property="og:url" content="' + canonical +
       '">' + (image ? '<meta property="og:image" content="' + escape(image) + '">' : '') +
       '<script type="application/ld+json" id="vehicleProductSchema">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>';
-    const metaVehicle = !sold && !upcoming ? '<meta name="mo-meta-vehicle" content="' + id + '">' : "";
+    const metaVehicle = facebookVehicle(v)?.missing.length === 0 ? '<meta name="mo-meta-vehicle" content="' + id + '">' : "";
     const body = '<section data-listing-summary><h1>' + escape(name) + '</h1><p>' + escape(details) + '</p>' +
       (image ? '<img src="' + escape(image) + '" alt="' + escape(name) + '" style="max-width:100%;height:auto">' : '') + '</section>';
     const template = await readFile(join(process.cwd(), "vehicle.html"), "utf8");
