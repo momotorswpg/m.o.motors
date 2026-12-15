@@ -15,7 +15,7 @@ const dealer = {
 const fields = [
   "vehicle_id", "title", "description", "url", "make", "model", "year", "trim", "vin",
   "mileage.value", "mileage.unit", "body_style", "exterior_color", "state_of_vehicle",
-  "price", "availability", "transmission", "fuel_type", "drivetrain", "custom_label_0", ...Object.keys(dealer),
+  "price", "availability", "transmission", "fuel_type", "drivetrain", "custom_label_0", "custom_label_1", ...Object.keys(dealer),
   ...Array.from({length: 20}, (_, i) => "image[" + i + "].url")
 ];
 
@@ -77,6 +77,9 @@ function facebookFeed(vehicles, origin) {
       // Meta's native mileage token expands to "KILOMETERS". Keep a formatted
       // display value in a custom label so image templates can render "KM".
       custom_label_0: Number(v.Mileage).toLocaleString("en-CA") + " KM",
+      // Keep a display-only price token available for image templates. Meta's
+      // native price field may add the CA$ currency prefix automatically.
+      custom_label_1: "$" + Number(v.Price).toLocaleString("en-CA", { maximumFractionDigits: 0 }),
       body_style: body, exterior_color: v.ExteriorColor, state_of_vehicle: "USED",
       price: Number(v.Price).toFixed(2) + " CAD", availability: "AVAILABLE",
       transmission: clean(v.Transmission).toUpperCase().match(/^(AUTOMATIC|MANUAL)$/)?.[0],

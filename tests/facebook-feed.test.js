@@ -34,6 +34,9 @@ test("Meta CSV uses KM with the original odometer value", () => {
 test("Meta CSV includes an abbreviated mileage display label", () => {
   assert.match(feed({...v, Mileage: 156115}).csv, /156,115 KM/);
 });
+test("Meta CSV includes a currency-symbol-only display price label", () => {
+  assert.match(feed({...v, Price: 13980}).csv, /\$13,980/);
+});
 test("verified colour applies only when missing", () => {
   const car = {...v,VIN:"1FMCU03789KC08649",ExteriorColor:null};
   assert.match(feed(car).csv, /Gray/);
