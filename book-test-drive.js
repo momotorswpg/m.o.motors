@@ -27,7 +27,7 @@ const localDateISO = () => window.moBookingAvailability.winnipegNow().date;
   } catch {
     msg.textContent = "We couldn't load the vehicle list. You can still book a time without selecting a vehicle.";
   }
-  form.querySelector(".booking-optional").open = Boolean(sel.value);
+  form.querySelector(".booking-optional").open = true;
   if (dateInput.value) loadAvailability();
 }
 
