@@ -545,7 +545,16 @@ async function updateInventoryStatus(id, status, select) {
   const previousStored = vehicles.find(vehicle => String(vehicle.id) === String(id))?.Status || "Available";
   const previous = String(previousStored).toLowerCase() === "pending" ? "Coming Soon" : previousStored;
   select.disabled = true;
-  const { data, error } = await db.from("Vehicles").update({ Status: status }).eq("id", id).select("id,Status").single();
+  const normalizedStatus = String(status || "").trim().toLowerCase();
+  const statusUpdate = { Status: status };
+  if (normalizedStatus === "sold") {
+    // Keep the UI and database consistent even if the database trigger is not
+    // available in a newly configured environment.
+    statusUpdate.Featured = false;
+    statusUpdate.featured = false;
+    statusUpdate.featured_order = null;
+  }
+  const { data, error } = await db.from("Vehicles").update(statusUpdate).eq("id", id).select("id,Status,Featured,featured,featured_order").single();
   select.disabled = false;
   if (error) {
     select.value = previous;
@@ -553,7 +562,14 @@ async function updateInventoryStatus(id, status, select) {
     return;
   }
   const vehicle = vehicles.find(item => String(item.id) === String(id));
-  if (vehicle) vehicle.Status = data?.Status || status;
+  if (vehicle) {
+    vehicle.Status = data?.Status || status;
+    if (normalizedStatus === "sold") {
+      vehicle.Featured = false;
+      vehicle.featured = false;
+      vehicle.featured_order = null;
+    }
+  }
   $("availableCount").textContent = vehicles.filter(item => ["available", "coming soon", "pending"].includes(String(item.Status || "Available").toLowerCase())).length;
   renderInventory();
   toast(`Vehicle status updated to ${data?.Status || status}.`);
