@@ -15,6 +15,13 @@
   const dealerAddress='Unit 104, 420 Des Meurons St, Winnipeg, MB R2H 2N9';
   const dealerMapUrl='https://share.google/PErWD86BbGRDqupQl';
   const dealerMapEmbed='https://www.google.com/maps?q=420+Des+Meurons+St,+Winnipeg,+MB+R2H+2N9&output=embed';
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isAndroid=/Android/i.test(navigator.userAgent);
+  const nativeMapUrl=isIOS
+    ? `maps://?address=${encodeURIComponent(dealerAddress)}`
+    : isAndroid
+      ? `geo:0,0?q=${encodeURIComponent(dealerAddress)}`
+      : dealerMapUrl;
   function syncDealerAddress(root=document){
     root.querySelectorAll?.('.mobile-location').forEach(link=>{link.textContent='UNIT 104, 420 DES MEURONS ST, WINNIPEG';link.href=dealerMapUrl});
     root.querySelectorAll?.('.test-drive-contact .contact-value').forEach(element=>{if(/420\s+Des\s+Meurons/i.test(element.textContent||''))element.textContent=dealerAddress});
@@ -111,15 +118,29 @@
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.6 3.7 9.1 3l2 4.1-2.1 1.7a15.3 15.3 0 0 0 6.2 6.2l1.7-2.1 4.1 2-.7 2.5a2.1 2.1 0 0 1-2.1 1.6C10.9 18.3 5.7 13.1 5 5.8a2.1 2.1 0 0 1 1.6-2.1Z"/></svg>
       <span>Call</span>
     </a>
-    <a href="${dealerMapUrl}" target="_blank" rel="noopener" aria-label="Get directions to M.O Motors">
+    <a href="${nativeMapUrl}" aria-label="Get directions to M.O Motors">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11A7 7 0 1 0 5 10c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
       <span>Directions</span>
     </a>
-    <a class="mobile-action-primary" href="/booking" aria-label="Book a test drive">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5.5h14v14H5zM8 3v5M16 3v5M5 10h14"/></svg>
-      <span>Book Test Drive</span>
+    <a class="mobile-action-primary" href="sms:+12049634462" aria-label="Text us about this vehicle">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5Z"/><circle cx="8.5" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg>
+      <span>Text Us</span>
     </a>`;
   document.body.appendChild(mobileActionBar);
+  if (/\/vehicle(?:\.html)?\/?$/.test(location.pathname)) {
+    const action = mobileActionBar.querySelector('.mobile-action-primary');
+    action.querySelector('span').textContent = 'Text Us';
+    action.setAttribute('aria-label', 'Text M.O. Motors about this vehicle');
+    action.addEventListener('click', event => {
+      event.preventDefault();
+      const title = document.querySelector('.detail-title, [data-listing-summary] h1, .detail-info h1')?.textContent.trim();
+      const message = title ? `Hi is the ${title} still available?` : 'Hi is this vehicle still available?';
+      const separator = isIOS ? '&' : '?';
+      const scheme = isIOS ? 'sms://' : 'sms:';
+      location.href = `${scheme}+12049634462${separator}body=${encodeURIComponent(message)}`;
+    });
+    action.href = 'sms:+12049634462';
+  }
 
   const style=document.createElement('style');
   style.textContent=`
